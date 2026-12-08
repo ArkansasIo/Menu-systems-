@@ -13,7 +13,10 @@ A dark, souls-like title screen and menu system for **Lanterns of Aelmoor: Go-Qu
 - Synthesized menu chimes and background ambience (Web Audio)
 - Responsive camera for desktop, portrait phones and short landscape screens
 
-## Run
+## Play
+Live on GitHub Pages: https://arkansasio.github.io/Menu-systems-/
+
+## Run locally
 Open `index.html` in a browser (keep `bg.jpg` next to it), or serve the folder:
 
 ```
