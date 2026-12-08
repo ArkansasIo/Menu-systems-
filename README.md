@@ -3,17 +3,17 @@
 A dark, souls-like title screen and menu system for **Lanterns of Aelmoor: Go-Quest**, built as a single self-contained HTML page.
 
 ## Playable game
-New Game, Continue and Load Game launch `game.html`, a 2D side-scrolling souls-like action RPG:
-- Three-hit combo, heavy attack, roll with invincibility frames, stamina
-- Five spells on a hotbar (Flame Slash, Arcane Orb, Lightning Lance, Flame Burst, Ember Grace) using MP
-- Crimson (HP) and Azure (MP) flasks, refilled at wayshrines
-- Wayshrines to rest and level up (Vigor, Mind, Endurance, Strength); resting respawns enemies
-- Hollows, skeletons, archers and bats; the Ashen Warden boss with two phases
-- YOU DIED screen with dropped embers you can recover
-- Portrait HUD, minimap, and a menu with Inventory, Character, Skills, Quest, Map, Settings and Controls
-- Keyboard, gamepad and on-screen touch controls; progress saves back to the title screen's slots
+New Game, Continue and Load Game launch `game.html`, a 2D side-scrolling dark fantasy action RPG (code in `js/data.js`, `js/art.js`, `js/game.js`; art cut from the reference sheets in `a/`).
 
-Game controls: A/D move · Space jump · J attack · K heavy · L or Shift roll · 1–5 spells · R heal · T mana · E interact · Esc menu
+- **Six classes:** Blade Knight, Dark Sorceress, Shadow Ranger, Abyssal Templar, Void Assassin, Blood Necromancer — each with its own weapon and play style
+- **Seven zones and bosses:** Fallen Arches (Ashen Warden), Weeping Graveyard (Zal'thoris), Crimson Weald (Lilithrax), Abyssal Keep (Malthazor), Crystal Hollows (Gorgonax), Fallen Sanctum (Seraphon), Void Peak (Voralthax); two-phase boss fights; New Game+ journeys
+- **14 enemy types** plus elite variants
+- **Levels 1–720** across eight attributes (cap 100 each); skill tree with Arcane, Fire, Holy and Shadow paths
+- **Loot:** six rarities with random bonus stats, seven equipment slots, tabbed inventory with comparison, consumables and a quick-use pouch
+- **Wayshrines:** rest, level up, skill tree, smith (+1 to +10 upgrades), merchant, fast travel
+- Codex, quest log, map, settings; keyboard, gamepad and touch controls; progress saves back to the title screen's slots
+
+Game controls: A/D move · Space jump · J attack · K heavy · L or Shift roll · 1–5 spells · R/T flasks · B pouch item · V cycle pouch · E interact · I inventory · Esc menu
 
 ## Title screen features
 - "Press any button" title with animated embers, falling leaves, drifting fog, lantern flicker and glow
