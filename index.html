@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Lanterns of Aelmoor</title>
-<meta name="claude:search" content="A dark fantasy game title screen for Lanterns of Aelmoor with a working menu system: press any button, continue, new game character creation, load game save slots, options and credits. Pixel-art ruins, a glowing golden tree and a lantern-bearing knight sit behind gold-lined souls-like menus with drifting embers and fog. Works with mouse, touch, keyboard or gamepad.">
+<meta name="claude:search" content="A dark fantasy game title screen for Lanterns of Aelmoor with a working menu system: press any button, continue, new game character creation, load game save slots, options and credits. Pixel-art ruins, a glowing golden tree and a lantern-bearing knight sit behind gold-lined souls-like menus with drifting embers and fog. New Game and Continue launch a playable 2D side-scrolling action RPG with spells, wayshrines, enemies and a boss. Works with mouse, touch, keyboard or gamepad.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600&family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
 <style>
@@ -189,6 +189,7 @@ body[data-s=deep] #help,body[data-s=main] #help{display:flex}
 </style>
 <div id="load"><img src="bg.jpg" alt=""><div class="lb"><h3 id="lName"></h3><p id="lTip"></p><div class="pg"><i id="lBar"></i></div></div></div>
 <div id="cine"></div>
+<iframe id="gameFrame" title="Lanterns of Aelmoor gameplay" hidden allow="gamepad; autoplay; fullscreen" style="position:fixed;inset:0;width:100%;height:100%;border:0;z-index:20;background:#000"></iframe>
 
 <script>
 {
@@ -336,7 +337,7 @@ function home(){stack=[];open('main')}
 function menu(){const has=!!latest();$('#menu').innerHTML=[['cont','Continue',has?'Resume your most recent save.':'No saves yet.'],['new','New Game','Begin a new journey.'],['load','Load Game','Choose a save slot.'],['opt','Options','Game, sound, display and controls.'],['cred','Credits','Those who kept the flame.'],['quit','Quit Game','Leave Aelmoor.']].map(([a,n,h])=>`<button class="it mi cz" data-a="${a}" data-h="${h}" ${a==='cont'&&!has?'disabled':''}>${n}</button>`).join('')}
 
 const ACT={
-cont(){const l=latest();if(l){sfx.ok();loadGame(l.s)}},
+cont(){const l=latest();if(l){sfx.ok();loadGame(l.s,l.i)}},
 new(){NG.o=0;NG.k=0;NG.name='';go('origin')},
 load(){go('load')},opt(){go('opt')},cred(){go('cred')},quit(){go('quit')},
 pickO(el){NG.o=+el.dataset.o;go('keep')},
@@ -345,7 +346,7 @@ rand(){const i=$('#nm');i.value=NAMES[Math.floor(Math.random()*NAMES.length)];NG
 nameOk(){NG.name=($('#nm').value||'').trim().slice(0,16);go('ngConfirm')},
 begin(){beginNG()},back(){back()},
 slot(el){go('slotAct',+el.dataset.s)},empty(){sfx.deny()},
-doLoad(){sfx.ok();loadGame(saves[curArg])},askDel(){const i=curArg;stack.pop();open('load',null,i);go('del',i)},
+doLoad(){sfx.ok();loadGame(saves[curArg],curArg)},askDel(){const i=curArg;stack.pop();open('load',null,i);go('del',i)},
 doDel(){const i=curArg;saves[i]=null;putSaves();sfx.back();stack.pop();open('load',null,i)},
 reset(){TABS[tab].rows.forEach(r=>{if(r.t!=='k')O[r.k]=r.d});store.set('aelmoor.opts.v1',O);apply();sfx.ok();open('opt',null,idx)},
 doQuit(){sfx.back();dlg.hidden=true;cine(['<p class="h">Farewell, Lantern-Bearer.</p>','The fog closes behind you. The lanterns will wait.'],()=>{stack=[];open('press')},'Press any button to return')}
@@ -356,10 +357,13 @@ function switchTab(d){if(cur!=='opt')return;tab=(tab+d+TABS.length)%TABS.length;
 /* ---------- flows ---------- */
 function beginNG(){const o=ORIG[NG.o],name=NG.name||'Wanderer';let i=saves.findIndex(s=>!s);if(i<0)i=saves.reduce((m,s,j)=>s.saved<saves[m].saved?j:m,0);
 saves[i]={name,o:NG.o,lv:lvl(o),loc:'The Weeping Arches',time:0,saved:Date.now(),keep:NG.k};putSaves();sfx.start();dlg.hidden=true;
-cine(['In the Age of Dimming, the lanterns of Aelmoor went out one by one.','The Great Tree still burns above the ruined city, but its light no longer reaches the ground.',`${esc(name)}, ${o.n}, you carry the last flame.`,'<p class="h">Prologue · The Weeping Arches</p>',`End of demo · saved to slot ${ROM[i]}`],home)}
+cine(['In the Age of Dimming, the lanterns of Aelmoor went out one by one.','The Great Tree still burns above the ruined city, but its light no longer reaches the ground.',`${esc(name)}, ${o.n}, you carry the last flame.`,'<p class="h">Prologue · The Fallen Arches</p>',`Saved to slot ${ROM[i]}`],()=>launch(i),'Press any button to begin')}
 let loading=false;
-function loadGame(s){loading=true;dlg.hidden=true;$('#lName').textContent=s.loc;$('#lTip').textContent=TIPS[Math.floor(Math.random()*TIPS.length)];const L=$('#load'),bar=$('#lBar');L.classList.add('on');bar.style.width='0';const t0=performance.now(),dur=2600;
-(function step(t){const p=Math.min(1,(t-t0)/dur);bar.style.width=(p*100)+'%';if(p<1)requestAnimationFrame(step);else{L.classList.remove('on');loading=false;cine([`<p class="h">${esc(s.name)}</p>`,`Level ${s.lv} ${ORIG[s.o].n}, resting at ${esc(s.loc)}.`,'The demo ends here. Your journey would continue from this wayshrine.'],home)}})(t0)}
+function loadGame(s,si){loading=true;dlg.hidden=true;$('#lName').textContent=s.loc;$('#lTip').textContent=TIPS[Math.floor(Math.random()*TIPS.length)];const L=$('#load'),bar=$('#lBar');L.classList.add('on');bar.style.width='0';const t0=performance.now(),dur=2600;
+(function step(t){const p=Math.min(1,(t-t0)/dur);bar.style.width=(p*100)+'%';if(p<1)requestAnimationFrame(step);else{loading=false;launch(si);setTimeout(()=>L.classList.remove('on'),400)}})(t0)}
+let playing=false;const GF=$('#gameFrame');
+function launch(i){putSaves();try{localStorage.setItem('aelmoor.play',JSON.stringify({slot:i}))}catch(e){}if(AC&&AC.suspend)AC.suspend();playing=true;GF.src='game.html';GF.hidden=false;setTimeout(()=>{try{GF.focus();GF.contentWindow.focus()}catch(e){}},300)}
+addEventListener('message',e=>{if(!e.data||e.data.aelmoor!=='quit'||e.source!==GF.contentWindow)return;playing=false;GF.hidden=true;GF.src='about:blank';saves=store.get('aelmoor.saves.v1',null)||saves;if(AC&&AC.resume)AC.resume();home()});
 let cineSt=null;
 function cine(lines,done,prompt='Press any button'){const c=$('#cine');c.innerHTML=lines.map(l=>l.startsWith('<p')?l:`<p>${l}</p>`).join('')+`<small>${prompt}</small>`;c.className='on';const ps=[...c.querySelectorAll('p')],T=[];
 cineSt={ready:false,done,finish(){T.forEach(clearTimeout);ps.forEach(p=>p.classList.add('v'));c.classList.add('rd');cineSt.ready=true}};
@@ -370,7 +374,7 @@ function scrollCred(){cancelAnimationFrame(credRaf);credSpd=.6;const run=()=>{co
 function start(){audio();sfx.start();const f=$('#flash');f.classList.add('go');requestAnimationFrame(()=>requestAnimationFrame(()=>f.classList.remove('go')));home()}
 
 /* ---------- input ---------- */
-function input(c){if(loading)return;if(cineSt){cineKey();return}audio();if(cur==='press'){start();return}
+function input(c){if(loading||playing)return;if(cineSt){cineKey();return}audio();if(cur==='press'){start();return}
 if(cur==='cred'&&(c==='up'||c==='down')){credSpd=c==='down'?Math.min(credSpd+.8,4):Math.max(credSpd-.8,-2);return}
 const L=items(),el=L[idx];
 if(c==='up')focus(idx-1);else if(c==='down')focus(idx+1);
