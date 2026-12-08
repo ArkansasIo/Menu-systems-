@@ -63,7 +63,7 @@ function consume(it){if(!it||it.kind!=='use'||P.state==='dead')return false;cons
  else if(u==='sp')P.tonic=1800;else if(u==='bf'){P.buff=1800;burst(P.x,P.y-12,'#b07aff',14,1)}else if(u==='food')P.regen=600;
  else if(u==='bomb'){PPR.push({k:'bomb',x:P.x+P.face*6,y:P.y-16,vx:P.face*2.6,vy:-3,g:.18,life:200,dmg:spellPow(1)*2.2,hit:new Set()})}
  S.heal();it.q--;if(it.q<=0)D.inv.splice(D.inv.indexOf(it),1);return true}
-const pouchList=()=>D.inv.filter(i=>i.kind==='use');
+const pouchList=()=>{const q=(D.quick||[]).filter(Boolean).map(u=>D.inv.find(i=>i.kind==='use'&&i.u===u)).filter(Boolean);return q.length?q:D.inv.filter(i=>i.kind==='use')};
 
 /* ================= audio ================= */
 let AC=null,drG=null;
@@ -445,8 +445,8 @@ function ambient(){const Z=ZONES[D.zone],leaf=Z.lava?'#ff7a2a':Z.cave?'#8a7aff':
 
 /* ================= windows ================= */
 const menuEl=$('#menu');let WIN=null;
-function openWin(w){WIN=w;mode='menu';menuEl.classList.add('on');w.draw()}
-function closeWin(){WIN=null;menuEl.classList.remove('on');menuEl.innerHTML='';mode='play';if(P.state==='rest')P.state='idle'}
+function openWin(w){WIN=w;mode='menu';menuEl.classList.add('on');document.body.classList.add('inmenu');prompt(null);w.draw()}
+function closeWin(){WIN=null;menuEl.classList.remove('on');document.body.classList.remove('inmenu');menuEl.innerHTML='';mode='play';if(P.state==='rest')P.state='idle'}
 function cmd(){if(pr.U)return'up';if(pr.Dn)return'down';if(pr.L)return'left';if(pr.R)return'right';if(pr.ok||pr.jump||pr.atk||pr.use)return'ok';if(pr.roll||pr.menu||pr.back)return'back';if(pr.heavy||pr.alt)return'alt';if(pr.heal)return'tabL';if(pr.mana)return'tabR';for(let i=1;i<=5;i++)if(pr['s'+i])return's'+i;return null}
 function menuInput(){const c=cmd();if(c&&WIN){WIN.key(c)}}
 menuEl.addEventListener('click',e=>{if(!WIN)return;const t=e.target.closest('[data-c]');if(t){WIN.click&&WIN.click(t.dataset.c,t);return}if(e.target===menuEl&&WIN.back)WIN.back()});
@@ -455,7 +455,7 @@ function listWin(title,sub,items,back,extra='',wide){let idx=0;const w={draw(){m
  key(c){if(c==='up'){idx=(idx-1+items.length)%items.length;S.ui();this.draw()}else if(c==='down'){idx=(idx+1)%items.length;S.ui();this.draw()}else if(c==='ok'){const it=items[idx];if(it&&!it.dis){S.ui();it.f()}}else if(c==='back'&&back)back()},click(c){idx=+c;const it=items[idx];if(it&&!it.dis){S.ui();it.f()}},back};openWin(w);return w}
 function shrineMenu(i){P.state='rest';P.vx=0;D.sh[D.zone]=i;const n=`Wayshrine ${i?'of the Deep':'of the Gate'} · ${ZONES[D.zone].n}`;
  listWin(n,`${esc(SV.name)} · ${CL.n} · Level ${SV.lv}`,[{t:'Rest',r:'Restore and refill. Foes return.',f:()=>{refill();spawnAll();persist();S.heal();burst(LV.shr[i].x,topAt(LV.shr[i].x)-24,'#ffd27a',24);closeWin()}},{t:'Level Up',r:`${cost().toLocaleString()} embers`,f:levelWin},{t:'Skill Tree',r:`${D.sp} points`,f:skillWin},{t:'Smith',r:'Upgrade your weapon',f:smithWin},{t:'Merchant',r:'Buy and sell',f:()=>shopWin(0)},{t:'Travel',r:`${D.unl+1} of 7 zones`,f:travelWin},{t:'Inventory',f:()=>invWin(()=>shrineMenu(i))},{t:'Quit to Title',f:quit},{t:'Leave',f:closeWin}],closeWin)}
-function pauseMenu(){listWin('Menu',`${esc(SV.name)} · ${CL.n} · Level ${SV.lv}`,[{t:'Inventory',f:()=>invWin(pauseMenu)},{t:'Character',f:charWin},{t:'Skills',f:skillWin},{t:'Quest',f:questWin},{t:'Map',f:mapWin},{t:'Codex',f:codexWin},{t:'Settings',f:setWin},{t:'Controls',f:ctrlWin},{t:'Resume',f:closeWin},{t:'Quit to Title',f:quit}],closeWin)}
+function pauseMenu(){gameMenu()}
 const backTo=()=>P.state==='rest'?shrineMenu(D.sh[D.zone]):pauseMenu();
 function quit(){persist();closeWin();mode='menu';$('#fade').style.opacity=1;setTimeout(()=>{if(window.parent!==window)window.parent.postMessage({aelmoor:'quit'},'*');else location.href='index.html'},900)}
 /* level up */
@@ -522,11 +522,79 @@ function codexWin(){const foes=Object.keys(EN).map(k=>`<div class="${D.seen[k]?'
 function setWin(){const o=v=>v?'On':'Off',T=k=>()=>{GS[k]=GS[k]?0:1;store.set('aelmoor.game.v1',GS);if(drG)drG.gain.value=GS.snd?.03:0;setWin()};listWin('Settings','',[{t:'Sound',r:o(GS.snd),f:T('snd')},{t:'Screen shake',r:o(GS.shake),f:T('shake')},{t:'Minimap',r:o(GS.mini),f:T('mini')},{t:'Damage numbers',r:o(GS.nums),f:T('nums')},{t:'Back',f:pauseMenu}],pauseMenu)}
 function ctrlWin(){listWin('Controls','',[{t:'Back',f:pauseMenu}],pauseMenu,`<div class="keys"><span>Move</span><b>A D · ← → · stick</b><span>Jump</span><b>Space · A button</b><span>Attack</span><b>J · Z · click · RB</b><span>Heavy / class skill</span><b>K · X · right-click · RT</b><span>Roll</span><b>L · Shift · B button</b><span>Spells</span><b>1–5 · G active · Tab cycle · LB / LT</b><span>Crimson / Azure flask</span><b>R · T · X button</b><span>Pouch item / cycle</span><b>B · V</b><span>Interact</span><b>E · W · Y button</b><span>Inventory</span><b>I</b><span>Menu</span><b>Esc · Start</b></div>`)}
 
+
+/* ================= in-game menu system ================= */
+let gmTile=0;
+const TILES=[
+ {n:'Equipment',d:'Change your weapon, armour, talismans and quick items.',ic:()=>'assets/it_sword.png',f:()=>equipWin()},
+ {n:'Inventory',d:'Use, register or discard the things you carry.',ic:()=>'a/key10.png',f:()=>invWin2()},
+ {n:'Status',d:'Attributes, derived stats, attack and defence.',ic:()=>`a/por${SV.o}.jpg`,f:()=>statusWin()},
+ {n:'Skills',d:'Learn spells and passives; arrange your hotbar.',ic:()=>'a/sp7.png',f:skillWin},
+ {n:'Quest',d:'The seven lanterns and the great foes who guard them.',ic:()=>'a/key7.png',f:questWin},
+ {n:'Map',d:'The lay of this zone, its wayshrines and its foes.',ic:()=>'a/key3.png',f:mapWin},
+ {n:'Codex',d:'Every foe and great foe you have faced.',ic:()=>'a/mat19.png',f:codexWin},
+ {n:'Settings',d:'Sound, screen shake, minimap and damage numbers.',ic:()=>'a/key11.png',f:setWin},
+ {n:'Controls',d:'Keyboard, gamepad and touch controls.',ic:()=>'a/key0.png',f:ctrlWin},
+ {n:'System',d:'Resume, or return to the title screen.',ic:()=>'a/key13.png',f:()=>sysWin()}];
+const hints=a=>`<div class="gm-hints">${a.map(([k,t])=>`<span><kbd>${k}</kbd>${t}</span>`).join('')}</div>`;
+function statusCard(){const r=(a,b)=>`<div class="gm-row"><span>${a}</span><b>${b}</b></div>`;return `<div class="gm-card"><div class="top"><img src="a/por${SV.o}.jpg" alt=""><div><b>${esc(SV.name)}</b><span style="font-size:calc(var(--k)*4.6px);color:var(--dim)">${CL.n}</span></div></div>
+ ${r('Level',SV.lv)}${r('Health',`${Math.ceil(P.hp)} / ${maxHP()}`)}${r('Mana',`${Math.floor(P.mp)} / ${maxMP()}`)}${r('Stamina',maxST())}${r('Embers',D.embers.toLocaleString())}${r('Next level',cost().toLocaleString())}${r('Gold',D.gold.toLocaleString())}${r('Zone',ZONES[D.zone].n.replace('The ',''))}${r('Journey',D.ng+1)}</div>`}
+function gameMenu(){P.vx=0;const w={draw(){const t=TILES[gmTile];menuEl.innerHTML=`<div class="gm"><div><div class="gm-h">Menu <small>${ZONES[D.zone].n}</small></div><div class="gm-grid">${TILES.map((x,i)=>`<button class="gm-tile ${i===gmTile?'on':''}" data-c="${i}" aria-label="${x.n}"><img src="${x.ic()}" alt=""></button>`).join('')}</div><div class="gm-name">${t.n}</div><div class="gm-desc">${t.d}</div></div>${statusCard()}</div>${hints([['← →','Select'],['Enter','Open'],['I','Inventory'],['Esc','Close']])}`},
+ key(c){if(c==='left')gmTile=(gmTile+9)%10;else if(c==='right')gmTile=(gmTile+1)%10;else if(c==='up'||c==='down')gmTile=(gmTile+5)%10;else if(c==='ok'){S.ui();TILES[gmTile].f();return}else if(c==='back'){closeWin();return}else return;S.ui();this.draw()},
+ click(c){const i=+c;if(i===gmTile)TILES[i].f();else{gmTile=i;S.ui();this.draw()}},back:closeWin};openWin(w)}
+const gmBack=()=>P.state==='rest'?shrineMenu(D.sh[D.zone]):gameMenu();
+/* confirmation dialog layered over any screen */
+function confirmBox(text,yes,no){let i=1;const prev=WIN,w={draw(){const old=menuEl.querySelector('.cfm');if(old)old.remove();const d=document.createElement('div');d.className='cfm';d.innerHTML=`<div class="box"><p style="font:400 calc(var(--k)*6.5px) Cinzel,serif;color:var(--hi);margin:calc(var(--k)*2px) 0 calc(var(--k)*5px)">${text}</p><button class="it ${i===0?'on':''}" data-c="y">Yes</button><button class="it ${i===1?'on':''}" data-c="n">No</button></div>`;menuEl.appendChild(d)},
+ key(c){if(c==='up'||c==='down'||c==='left'||c==='right'){i=1-i;S.ui();this.draw()}else if(c==='ok')this.click(i===0?'y':'n');else if(c==='back')this.click('n')},
+ click(c){menuEl.querySelector('.cfm')&&menuEl.querySelector('.cfm').remove();WIN=prev;if(c==='y')yes();else{no&&no();prev&&prev.draw()}},back(){this.click('n')}};WIN=w;w.draw()}
+/* equipment */
+const EQG=[['Armament',['weapon']],['Armour',['helm','chest','hands']],['Talismans',['ring1','ring2','amulet']],['Quick Items',['q0','q1','q2','q3','q4']]];
+const SLOTN={weapon:'Weapon',helm:'Helm',chest:'Chest',hands:'Gauntlets',ring1:'Ring',ring2:'Ring',amulet:'Amulet',q0:'Quick 1',q1:'Quick 2',q2:'Quick 3',q3:'Quick 4',q4:'Quick 5'};
+function snap(){return[['Attack',Math.round(power())],['Armour',defense()],['Health',maxHP()],['Mana',maxMP()],['Stamina',maxST()],['Arcane power',Math.round(spellPow(0))],['Fire power',Math.round(spellPow(1))],['Critical %',+(critC()*100).toFixed(1)],['Life steal %',+(steal()*100).toFixed(1)],['Ember gain %',Math.round(find()*100)]]}
+function preview(s,cand){const base=snap();if(cand===undefined)return base.map(([n,v])=>[n,v,v]);const old=D.eq[s];if(cand)D.eq[s]=cand;else delete D.eq[s];const nw=snap();if(old)D.eq[s]=old;else delete D.eq[s];return base.map(([n,v],i)=>[n,v,nw[i][1]])}
+function pvHTML(rows){return `<div class="pv">${rows.map(([n,a,b])=>`<span>${n}</span><b>${a}</b><i>→</i><b class="${b>a?'up':b<a?'dn':''}">${b}</b>`).join('')}</div>`}
+function itemDetail(it,big=true){if(!it)return '<div class="ty">Empty</div>';return `<div class="dt">${big?`<img class="big-ic" src="${icon(it)}" alt="" style="--rc:${RAR[it.r].c}">`:''}<h4 style="color:${RAR[it.r].c}">${esc(iname(it))}${it.q>1?` x${it.q}`:''}</h4><div class="ty">${RAR[it.r].n} ${it.kind==='weapon'?'weapon':it.slot?it.slot:it.kind==='use'?'consumable':it.kind==='etc'?'material':'key item'} · worth ${ivalue(it)} gold</div>${statLines(it).map(l=>`<div>${l}</div>`).join('')}</div>`}
+function equipWin(){D.quick=D.quick||[null,null,null,null,null];const order=EQG.flatMap(g=>g[1]);let si=0,list=null,li=0;
+ const cands=s=>{if(s[0]==='q')return Object.keys(USE).filter(u=>D.inv.some(i=>i.kind==='use'&&i.u===u));const kind=s==='weapon'?'weapon':s.startsWith('ring')?'ring':s;return D.inv.filter(i=>kind==='weapon'?i.kind==='weapon':i.slot===kind)};
+ const cur=s=>s[0]==='q'?(D.quick[+s[1]]?D.inv.find(i=>i.kind==='use'&&i.u===D.quick[+s[1]])||{kind:'use',u:D.quick[+s[1]],q:0,r:0}:null):D.eq[s];
+ const cell=(s,i)=>{const it=cur(s);return `<button class="slot ${i===si&&!list?'on':''} ${i===si&&list?'ph':''}" data-c="s${i}" style="--rc:${it?RAR[it.r].c:'#3a2e1e'}" aria-label="${SLOTN[s]}">${it?`<img src="${icon(it)}" alt="">${it.kind==='use'?`<b>${it.q}</b>`:''}${it.up?`<i>+${it.up}</i>`:''}`:`<span style="font:400 calc(var(--k)*3.2px) Cinzel;color:var(--dim)">${SLOTN[s]}</span>`}</button>`};
+ const w={draw(){const s=order[si],L=list?[null].concat(cands(s)):null;let mid,pv;
+  if(list){mid=`<h5>Choose ${SLOTN[s]}</h5>`+L.map((c,i)=>{if(c===null)return `<button class="row ${i===li?'on':''}" data-c="l${i}"><span class="n">— Remove —</span></button>`;if(typeof c==='string'){const it=D.inv.find(x=>x.kind==='use'&&x.u===c);return `<button class="row ${i===li?'on':''}" data-c="l${i}"><img src="${icon(it)}" alt="" style="--rc:${RAR[it.r].c}"><span class="n">${USE[c].n}</span><small>x${it.q}</small></button>`}return `<button class="row ${i===li?'on':''}" data-c="l${i}"><img src="${icon(c)}" alt="" style="--rc:${RAR[c.r].c}"><span class="n" style="color:${RAR[c.r].c}">${esc(iname(c))}</span><small>${c.atk?'Atk '+Math.round(c.atk*(1+(c.up||0)*.08)):c.def?'Arm '+c.def:(c.af||[]).length+' bonus'}</small></button>`}).join('')+(L.length===1?'<p class="ty" style="font-size:calc(var(--k)*4.8px)">Nothing to equip here yet.</p>':'');
+   const c=L[li];pv=s[0]==='q'?'':pvHTML(preview(s,c===null?null:c));mid+=`<div style="margin-top:calc(var(--k)*3px)">${c&&typeof c!=='string'?itemDetail(c,false):''}</div>`}
+  else{mid=`<h5>${SLOTN[s]}</h5>`+itemDetail(cur(s));pv=s[0]==='q'?'<div class="ty" style="font-size:calc(var(--k)*4.8px)">Quick items are used with B and cycled with V.</div>':pvHTML(preview(s))}
+  menuEl.innerHTML=`<div class="gs"><div class="gm-h">Equipment <small>${CL.n} · Level ${SV.lv}</small></div><div class="gs-cols" style="grid-template-columns:auto minmax(0,1.2fr) minmax(0,1fr)"><div class="pnl">${EQG.map(([n,sl])=>`<h5>${n}</h5><div class="eqgrp">${sl.map(x=>cell(x,order.indexOf(x))).join('')}</div>`).join('')}</div><div class="pnl">${mid}</div><div class="pnl"><h5>Status preview</h5>${pv}</div></div>${hints(list?[['↑ ↓','Choose'],['Enter','Equip'],['Esc','Back']]:[['Arrows','Slot'],['Enter','Change'],['K/X','Remove'],['Esc','Back']])}</div>`;const on=menuEl.querySelector('.row.on');if(on)on.scrollIntoView({block:'nearest'})},
+  key(c){const s=order[si];if(list){const n=cands(s).length+1;if(c==='up')li=(li+n-1)%n;else if(c==='down')li=(li+1)%n;else if(c==='ok'){this.pick();return}else if(c==='back'){list=null}else return}
+   else{if(c==='right')si=(si+1)%order.length;else if(c==='left')si=(si+order.length-1)%order.length;else if(c==='down')si=Math.min(order.length-1,si+3);else if(c==='up')si=Math.max(0,si-3);else if(c==='ok'){list=1;li=0}else if(c==='alt'){this.remove(s)}else if(c==='back'){gmBack();return}else return}S.ui();this.draw()},
+  pick(){const s=order[si],c=[null].concat(cands(s))[li];if(c===null)this.remove(s);else if(s[0]==='q')D.quick[+s[1]]=c;else{const old=D.eq[s];D.inv.splice(D.inv.indexOf(c),1);D.eq[s]=c;if(old)D.inv.push(old);P.hp=Math.min(P.hp,maxHP());P.mp=Math.min(P.mp,maxMP())}S.equip();list=null;persist();this.draw()},
+  remove(s){if(s[0]==='q')D.quick[+s[1]]=null;else unequip(s);S.equip();list=null;persist();this.draw()},
+  click(c){if(c[0]==='s'){const i=+c.slice(1);if(i===si&&!list){list=1;li=0}else{si=i;list=null}this.draw()}else if(c[0]==='l'){const i=+c.slice(1);if(i===li)this.pick();else{li=i;this.draw()}}},back:gmBack};openWin(w)}
+/* inventory */
+const ITABS=[['Consumables','a/p_hp0.png',i=>i.kind==='use'],['Materials','a/mat5.png',i=>i.kind==='etc'],['Key Items','a/key3.png',i=>i.kind==='key'],['Weapons','assets/it_sword.png',i=>i.kind==='weapon'],['Armour','assets/it_helm.png',i=>['helm','chest','hands'].includes(i.slot)],['Talismans','a/rg0.png',i=>['ring','amulet'].includes(i.slot)]];
+function invWin2(direct){let tab=0,idx=0,pop=null,pi=0;const back=direct?closeWin:gmBack;
+ const list=()=>D.inv.filter(ITABS[tab][2]);
+ const acts=it=>{const a=[];if(it.kind==='use'){a.push(['Use',()=>{consume(it)}]);a.push(['Register to quick slot',()=>{D.quick=D.quick||[null,null,null,null,null];if(!D.quick.includes(it.u)){const e=D.quick.indexOf(null);D.quick[e<0?0:e]=it.u}toast(`Quick item: ${iname(it)}`,'#ddd3bf',icon(it))}])}
+  if(it.kind==='weapon'||it.slot)a.push(['Equip',()=>equip(it)]);if(it.kind!=='key')a.push(['Discard',()=>confirmBox(`Discard ${esc(iname(it))}${it.q>1?' (all)':''}?`,()=>{D.inv.splice(D.inv.indexOf(it),1);S.clang();persist();w.draw()})]);a.push(['Cancel',()=>{}]);return a};
+ const w={draw(){const L=list();idx=Math.min(idx,Math.max(0,L.length-1));const it=L[idx];
+  menuEl.innerHTML=`<div class="gs"><div class="gm-h">Inventory <small>${D.inv.length}/48 · ◉ ${D.gold.toLocaleString()} · Q/T change tab</small></div><div class="gtabs">${ITABS.map((t,i)=>`<button class="gtab ${i===tab?'act':''}" data-c="t${i}"><img src="${t[1]}" alt="">${t[0]}</button>`).join('')}</div>
+  <div class="gs-cols" style="grid-template-columns:minmax(0,1fr) minmax(0,1fr)"><div class="pnl">${L.length?L.map((x,i)=>`<button class="row ${i===idx?'on':''}" data-c="${i}"><img src="${icon(x)}" alt="" style="--rc:${RAR[x.r].c}"><span class="n" style="color:${x.kind==='use'||x.kind==='etc'?'inherit':RAR[x.r].c}">${esc(iname(x))}</span><small>${x.q>1?'x'+x.q:(D.quick||[]).includes(x.u)?'Quick':''}</small></button>`).join(''):'<p class="ty" style="font-size:calc(var(--k)*5px)">Nothing here yet.</p>'}</div>
+  <div class="pnl">${itemDetail(it)}${it&&(it.kind==='weapon'||it.slot)?compare(it):''}${pop?`<div class="pop">${pop.map((a,i)=>`<button class="it ${i===pi?'on':''}" data-c="p${i}">${a[0]}</button>`).join('')}</div>`:''}</div></div>${hints([['↑ ↓','Select'],['Q / T','Tab'],['Enter','Actions'],['Esc','Back']])}</div>`;const on=menuEl.querySelector('.row.on');if(on)on.scrollIntoView({block:'nearest'})},
+  key(c){const L=list();if(pop){if(c==='up')pi=(pi+pop.length-1)%pop.length;else if(c==='down')pi=(pi+1)%pop.length;else if(c==='ok'){const f=pop[pi][1];pop=null;f();persist()}else if(c==='back')pop=null;else return;S.ui();if(WIN===this)this.draw();return}
+   if(c==='up')idx=Math.max(0,idx-1);else if(c==='down')idx=Math.min(L.length-1,idx+1);else if(c==='tabL'||c==='left'){tab=(tab+5)%6;idx=0}else if(c==='tabR'||c==='right'){tab=(tab+1)%6;idx=0}else if(c==='ok'){if(L[idx]){pop=acts(L[idx]);pi=0}}else if(c==='back'){back();return}else return;S.ui();this.draw()},
+  click(c){if(c[0]==='t'){tab=+c.slice(1);idx=0;pop=null}else if(c[0]==='p'){const f=pop[+c.slice(1)][1];pop=null;f();persist();if(WIN!==this)return}else{const i=+c;if(i===idx&&list()[i]){pop=acts(list()[i]);pi=0}else{idx=i;pop=null}}this.draw()},back};openWin(w)}
+/* status */
+function statusWin(){const r=(a,b)=>`<div class="gm-row"><span>${a}</span><b>${b}</b></div>`;const w={draw(){menuEl.innerHTML=`<div class="gs"><div class="gm-h">Status <small>${esc(SV.name)} · ${CL.n}</small></div><div class="gs-cols st3">
+ <div class="pnl"><h5>Attributes</h5>${r('Level',`${SV.lv} / ${LV_CAP}`)}${r('Embers held',D.embers.toLocaleString())}${r('Next level',cost().toLocaleString())}${STATS.map((s,i)=>r(s.n,D.st[i])).join('')}${r('Skill points',D.sp)}</div>
+ <div class="pnl"><h5>Vitals</h5>${r('Health',`${Math.ceil(P.hp)} / ${maxHP()}`)}${r('Mana',`${Math.floor(P.mp)} / ${maxMP()}`)}${r('Stamina',maxST())}${r('Crimson flask',`${P.flask} / ${D.fl}`)}${r('Azure flask',`${P.mana} / ${D.flm}`)}${r('Journey',D.ng+1)}${r('Great foes felled',`${D.done.length} / 7`)}${r('Gold',D.gold.toLocaleString())}</div>
+ <div class="pnl"><h5>Attack and defence</h5>${r('Weapon',D.eq.weapon?esc(iname(D.eq.weapon)):'Unarmed')}${r('Weapon attack',Math.round(power()))}${r('Scales with',STATS.find(s=>s.k===SCALE[CL.wpn]).n)}${r('Arcane / Shadow power',Math.round(spellPow(0)))}${r('Fire / Holy power',Math.round(spellPow(1)))}${r('Armour',defense())}${r('Damage taken',Math.round(100/(100+defense()*1.6)*(has('h2')?.88:1)*100)+'%')}${r('Critical chance',(critC()*100).toFixed(1)+'%')}${r('Life steal',(steal()*100).toFixed(1)+'%')}${r('Ember gain',Math.round(find()*100)+'%')}</div></div>${hints([['Esc','Back']])}</div>`},
+ key(c){if(c==='back'||c==='ok')gmBack()},click(){},back:gmBack};openWin(w)}
+/* system */
+function sysWin(){listWin('System',`${esc(SV.name)} · last saved at the wayshrine`,[{t:'Resume',f:closeWin},{t:'Settings',f:setWin},{t:'Controls',f:ctrlWin},{t:'Return to Title',f:()=>confirmBox('Return to the title screen? Progress is saved.',quit)}],gameMenu)}
+
 /* ================= main loop ================= */
 function step(){readInput();frame++;if(helpT>0&&--helpT===0)$('#help').classList.add('off');
  if(mode==='menu'){menuInput();ambient();return}
  if(mode==='note'){if(ACTS.some(a=>pr[a])){$('#note').style.display='none';mode='play'}return}
- if(mode==='play'&&P.state!=='dead'){if(pr.menu){pauseMenu();return}if(pr.inv){invWin(()=>closeWin());return}}
+ if(mode==='play'&&P.state!=='dead'){if(pr.menu){pauseMenu();return}if(pr.inv){invWin2(true);return}}
  shk*=.86;if(shk<.2)shk=0;ambient();if(stop>0){stop--;return}
  updP();for(const e of E)updE(e);updSpells();updMisc();
  if(mode==='play'){const n=FREE.includes(P.state)&&P.onG?near():null;prompt(n&&n.t)}else prompt(null);

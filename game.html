@@ -130,6 +130,56 @@ body.touch #touch{display:block}body.touch #help{display:none}
 .tb.dn{background:rgba(214,178,104,.35)}
 #rot{position:fixed;left:0;right:0;top:12px;text-align:center;font:400 13px Cinzel,serif;color:var(--dim);display:none}
 @media (orientation:portrait) and (max-width:700px){#rot{display:block}}
+/* in-game menu system */
+body.inmenu #hudtl,body.inmenu #mm,body.inmenu #belt,body.inmenu #purse,body.inmenu #help,body.inmenu #prompt,body.inmenu #toasts,body.inmenu #boss{visibility:hidden}
+.gm{position:absolute;inset:0;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:calc(var(--k)*8px);padding:calc(var(--k)*10px) calc(var(--k)*12px) calc(var(--k)*20px);background:linear-gradient(90deg,rgba(4,3,7,.94),rgba(4,3,7,.72) 55%,rgba(4,3,7,.55));text-align:left;animation:gmin .25s ease-out}
+@keyframes gmin{from{opacity:0}}
+.gm-h{font:400 calc(var(--k)*8px) Cinzel,serif;color:var(--hi);display:flex;align-items:center;gap:calc(var(--k)*4px)}
+.gm-h::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,var(--line),transparent)}
+.gm-h small{font:400 calc(var(--k)*4.6px) Cinzel,serif;color:var(--dim)}
+.gm-grid{display:grid;grid-template-columns:repeat(5,calc(var(--k)*25px));gap:calc(var(--k)*3px);margin-top:calc(var(--k)*5px)}
+.gm-tile{position:relative;width:calc(var(--k)*25px);height:calc(var(--k)*25px);padding:calc(var(--k)*2.5px);background:radial-gradient(circle,#1c1622,#0a080d);border:1px solid #4a3a22;cursor:pointer;transition:transform .12s}
+.gm-tile img{width:100%;height:100%;object-fit:cover;display:block;filter:brightness(.7) saturate(.8)}
+.gm-tile.on{border-color:#f2deaa;box-shadow:0 0 0 1px #000,0 0 calc(var(--k)*5px) rgba(255,210,130,.55);transform:scale(1.06)}
+.gm-tile.on img{filter:none}
+.gm-name{margin-top:calc(var(--k)*5px);font:400 calc(var(--k)*8px) Cinzel,serif;color:var(--hi)}
+.gm-desc{font:italic 400 calc(var(--k)*5.6px) "Cormorant Garamond",serif;color:var(--ink);max-width:calc(var(--k)*140px)}
+.gm-card{width:calc(var(--k)*92px);padding:calc(var(--k)*4px);border:1px solid rgba(214,178,104,.3);background:rgba(10,8,14,.75);align-self:start}
+.gm-card .top{display:flex;gap:calc(var(--k)*3px);align-items:center;margin-bottom:calc(var(--k)*3px)}
+.gm-card img{width:calc(var(--k)*20px);height:calc(var(--k)*20px);border-radius:50%;border:1px solid #c9a24a;object-fit:cover}
+.gm-card b{font:400 calc(var(--k)*6px) Cinzel,serif;color:var(--hi);display:block}
+.gm-row{display:flex;justify-content:space-between;font-size:calc(var(--k)*5px);line-height:1.45;border-bottom:1px solid rgba(214,178,104,.08)}
+.gm-row span{color:var(--dim)}
+.gm-row b{font:500 calc(var(--k)*5px) "Cormorant Garamond",serif;color:var(--ink);display:inline}
+.gm-hints{position:absolute;left:0;right:0;bottom:0;display:flex;justify-content:flex-end;gap:calc(var(--k)*6px);padding:calc(var(--k)*3px) calc(var(--k)*10px);background:linear-gradient(transparent,rgba(0,0,0,.9));font:400 calc(var(--k)*4.6px) Cinzel,serif;color:var(--ink)}
+.gm-hints::before{content:"";position:absolute;left:0;right:0;top:0;height:1px;background:linear-gradient(90deg,transparent,var(--line) 20%,var(--line) 80%,transparent)}
+.gm-hints kbd{font-size:calc(var(--k)*3.6px);border:1px solid rgba(214,178,104,.5);padding:0 calc(var(--k)*1.2px);margin-right:calc(var(--k)*1.5px);background:rgba(0,0,0,.5)}
+.gs{position:absolute;inset:0;padding:calc(var(--k)*8px) calc(var(--k)*10px) calc(var(--k)*18px);background:linear-gradient(rgba(6,4,10,.96),rgba(4,3,7,.97));text-align:left;display:flex;flex-direction:column;gap:calc(var(--k)*4px);animation:gmin .2s ease-out}
+.gs-cols{flex:1;min-height:0;display:grid;gap:calc(var(--k)*5px)}
+.pnl{border:1px solid rgba(214,178,104,.22);background:rgba(14,11,18,.7);padding:calc(var(--k)*3px) calc(var(--k)*4px);min-height:0;overflow:auto;position:relative}
+.pnl h5{margin:0 0 calc(var(--k)*2px);font:400 calc(var(--k)*5px) Cinzel,serif;color:var(--gold);letter-spacing:.04em;border-bottom:1px solid rgba(214,178,104,.18);padding-bottom:calc(var(--k)*1px)}
+.eqgrp{display:flex;gap:calc(var(--k)*2px);flex-wrap:wrap;margin-bottom:calc(var(--k)*3px)}
+.row{display:flex;align-items:center;gap:calc(var(--k)*3px);width:100%;padding:calc(var(--k)*1.2px) calc(var(--k)*2px);background:none;border:0;border-bottom:1px solid rgba(214,178,104,.07);color:var(--ink);font:400 calc(var(--k)*5.2px) "Cormorant Garamond",serif;text-align:left;cursor:pointer;position:relative}
+.row img{width:calc(var(--k)*10px);height:calc(var(--k)*10px);border:1px solid var(--rc,#3a2e1e);flex:none}
+.row .n{flex:1;font-family:Cinzel,serif;font-size:calc(var(--k)*4.8px)}
+.row small{color:var(--dim);font-size:calc(var(--k)*4.6px)}
+.row.on{background:linear-gradient(90deg,rgba(214,178,104,.22),rgba(214,178,104,.05));color:var(--hi)}
+.row.on::before{content:"";position:absolute;left:0;top:0;bottom:0;width:2px;background:#f2deaa}
+.big-ic{float:right;width:calc(var(--k)*28px);height:calc(var(--k)*28px);border:1px solid var(--rc,#4a3a22);margin:0 0 calc(var(--k)*2px) calc(var(--k)*3px);background:#0a080c}
+.dt h4{margin:0;font:400 calc(var(--k)*6.5px) Cinzel,serif}
+.dt .ty{font-style:italic;color:var(--dim);font-size:calc(var(--k)*4.8px)}
+.dt p,.dt div{font-size:calc(var(--k)*5px);margin:calc(var(--k)*1px) 0}
+.pv{display:grid;grid-template-columns:1fr auto auto auto;gap:0 calc(var(--k)*2px);font-size:calc(var(--k)*5px);align-items:center}
+.pv span{color:var(--dim)}.pv b{font-weight:500;text-align:right}.pv i{font-style:normal;color:var(--dim)}
+.pv .up{color:#7fe07f}.pv .dn{color:#e86a6a}
+.gtabs{display:flex;gap:calc(var(--k)*2px)}
+.gtab{display:flex;align-items:center;gap:calc(var(--k)*1.5px);padding:calc(var(--k)*1px) calc(var(--k)*3px);border:1px solid rgba(214,178,104,.22);background:#0d0b11;font:400 calc(var(--k)*4.5px) Cinzel,serif;color:var(--dim);cursor:pointer}
+.gtab img{width:calc(var(--k)*8px);height:calc(var(--k)*8px)}
+.gtab.act{border-color:#f2deaa;color:var(--hi);background:#1e1810}
+.pop{position:absolute;right:calc(var(--k)*6px);bottom:calc(var(--k)*6px);min-width:calc(var(--k)*70px);background:#0b090e;border:1px solid var(--gold);box-shadow:0 0 20px #000;padding:calc(var(--k)*1px) 0;z-index:3}
+.cfm{position:absolute;inset:0;display:grid;place-items:center;background:rgba(0,0,0,.6);z-index:5}
+.cfm .box{min-width:calc(var(--k)*130px)}
+.st3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:calc(var(--k)*5px)}
 </style>
 </head>
 <body>

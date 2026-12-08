@@ -11,6 +11,7 @@ New Game, Continue and Load Game launch `game.html`, a 2D side-scrolling dark fa
 - **Levels 1–720** across eight attributes (cap 100 each); skill tree with Arcane, Fire, Holy and Shadow paths
 - **Loot:** six rarities with random bonus stats, seven equipment slots, tabbed inventory with comparison, consumables and a quick-use pouch
 - **Wayshrines:** rest, level up, skill tree, smith (+1 to +10 upgrades), merchant, fast travel
+- **In-game menu (Esc):** icon-tile main menu with a status card; Equipment screen with slot groups, item picker and live status preview; tabbed Inventory with an action pop-up (use, register to quick slot, equip, discard); Status screen; System screen with confirmation dialogs
 - Codex, quest log, map, settings; keyboard, gamepad and touch controls; progress saves back to the title screen's slots
 
 Game controls: A/D move · Space jump · J attack · K heavy · L or Shift roll · 1–5 spells · R/T flasks · B pouch item · V cycle pouch · E interact · I inventory · Esc menu
