@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lanterns of Aelmoor</title>
+<meta name="claude:search" content="A dark fantasy game title screen for Lanterns of Aelmoor with a working menu system: press any button, continue, new game character creation, load game save slots, options and credits. Pixel-art ruins, a glowing golden tree and a lantern-bearing knight sit behind gold-lined souls-like menus with drifting embers and fog. Works with mouse, touch, keyboard or gamepad.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600&family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
+<style>
+/* VOICE: hushed, mournful, ceremonial — a souls-like title screen
+   IDEA: the game's own front-end: fog, embers, a lantern, menus ruled in thin gold
+   PICTURE: the supplied key art fills the screen; the camera pushes in for sub-menus
+   COLOUR and TYPE: night violet-black, tarnished gold, ember crimson; Cinzel + Cormorant
+   LAYOUT: main menu sits in the fog under the logo; sub-menus are full dark panels with a help bar */
+:root{color-scheme:dark;--bg:#07060a;--ink:#d9d0bd;--dim:#8d8474;--gold:#cfa95f;--hi:#f2deaa;--red:#9b2a2a;--line:rgba(214,178,104,.55);--ts:1}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 calc(18px*var(--ts))/1.5 "Cormorant Garamond",Georgia,serif;overflow:hidden;user-select:none;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+.cz{font-family:Cinzel,"Trajan Pro",Georgia,serif}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+body.rm *,body.rm *::before,body.rm *::after{animation:none!important;transition:none!important}
+</style>
+</head>
+<body data-s="press">
+
+<style>
+#backdrop{position:fixed;inset:-40px;background:url(bg.jpg) 70% 30%/cover;filter:blur(18px) brightness(.38) saturate(.8)}
+#stage{position:fixed;left:0;top:0;width:1672px;height:941px;transform-origin:0 0;transition:transform 1.4s cubic-bezier(.2,.7,.2,1),filter 1s}
+#stage img{display:block;width:100%;height:100%;image-rendering:auto}
+body.por #stage{-webkit-mask-image:linear-gradient(#000 62%,transparent 96%);mask-image:linear-gradient(#000 62%,transparent 96%)}
+.glow{position:absolute;border-radius:50%;pointer-events:none;mix-blend-mode:screen}
+#lantern{left:448px;top:510px;width:260px;height:260px;background:radial-gradient(circle,rgba(255,196,90,.55),rgba(255,150,50,.18) 40%,transparent 70%)}
+#tree{left:560px;top:-160px;width:760px;height:620px;background:radial-gradient(circle,rgba(255,220,140,.28),transparent 65%);animation:breathe 7s ease-in-out infinite}
+#moon{left:1400px;top:-10px;width:240px;height:240px;background:radial-gradient(circle,rgba(220,40,70,.25),transparent 65%);animation:breathe 9s ease-in-out infinite reverse}
+@keyframes breathe{50%{opacity:.45;transform:scale(1.06)}}
+.fog{position:fixed;left:-50%;width:200%;height:46%;bottom:-6%;pointer-events:none;opacity:.55;background:radial-gradient(ellipse 18% 40% at 20% 60%,rgba(170,160,190,.16),transparent 70%),radial-gradient(ellipse 22% 35% at 55% 70%,rgba(170,160,190,.13),transparent 70%),radial-gradient(ellipse 16% 30% at 85% 55%,rgba(170,160,190,.15),transparent 70%);animation:drift 70s linear infinite}
+.fog.b{bottom:12%;opacity:.35;animation-duration:110s;animation-direction:reverse}
+@keyframes drift{to{transform:translateX(25%)}}
+#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+#vig{position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at 60% 45%,transparent 40%,rgba(0,0,0,.7) 100%)}
+#shade{position:fixed;inset:0;pointer-events:none;background:linear-gradient(90deg,rgba(5,4,8,.93),rgba(5,4,8,.78) 55%,rgba(5,4,8,.88));opacity:0;transition:opacity .9s}
+body[data-s=deep] #shade{opacity:1}
+body[data-s=deep] #stage{filter:blur(2px)}
+#grain{position:fixed;inset:-50%;pointer-events:none;opacity:.07;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");animation:grain .6s steps(4) infinite}
+@keyframes grain{25%{transform:translate(-3%,2%)}50%{transform:translate(2%,-3%)}75%{transform:translate(-2%,-1%)}}
+#flash{position:fixed;inset:0;pointer-events:none;background:radial-gradient(circle at 70% 45%,rgba(255,230,170,.55),transparent 60%);opacity:0;transition:opacity 1.2s}
+#flash.go{opacity:1;transition:none}
+</style>
+<div id="backdrop"></div>
+<div id="stage"><img src="bg.jpg" alt="A white-haired knight in a red cloak holds a lantern before misty ruins, a burning golden tree and a castle under a red moon, with the title Lanterns of Aelmoor"><div class="glow" id="tree"></div><div class="glow" id="moon"></div><div class="glow" id="lantern"></div></div>
+<div class="fog b"></div><div class="fog"></div>
+<canvas id="fx"></canvas>
+<div id="vig"></div>
+<div id="shade"></div>
+
+<style>
+#anchor{position:fixed;transform:translateX(-50%);z-index:6;transition:opacity .6s}
+#press{display:none;text-align:center;font-size:calc(20px*var(--ts));letter-spacing:.18em;color:var(--hi);text-shadow:0 0 14px rgba(0,0,0,.9),0 0 22px rgba(255,200,120,.35);animation:pulse 2.6s ease-in-out infinite;padding:16px 28px;white-space:nowrap}
+@keyframes pulse{50%{opacity:.35}}
+body[data-s=press] #press{display:block}
+#menu{display:none;width:340px;padding:10px 0;position:relative}
+#menu::before{content:"";position:absolute;inset:-30px -60px;background:radial-gradient(ellipse,rgba(6,5,9,.62),transparent 70%);z-index:-1}
+body[data-s=main] #menu{display:block;animation:rise .8s ease-out}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}}
+.it{position:relative;display:block;outline:none;transition:color .2s,background .2s}
+.it.on{background:linear-gradient(90deg,transparent,rgba(214,178,104,.17) 22%,rgba(214,178,104,.17) 78%,transparent);color:var(--hi)}
+.it.on::before,.it.on::after{content:"";position:absolute;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,var(--line) 30%,var(--line) 70%,transparent)}
+.it.on::before{top:0}.it.on::after{bottom:0}
+.it:disabled{opacity:.35;cursor:default}
+.mi{width:100%;padding:calc(9px*var(--ts)) 0;font-size:calc(21px*var(--ts));text-align:center;color:#e6dcc6;text-shadow:0 0 10px #000,0 0 3px #000}
+.mi.on{text-shadow:0 0 12px rgba(255,210,130,.5),0 0 3px #000}
+body.short #menu{width:auto;display:none;white-space:nowrap}
+body.short[data-s=main] #menu{display:flex}
+body.short .mi{width:auto;padding:6px 14px;font-size:calc(15px*var(--ts))}
+#legal{position:fixed;left:max(2vw,14px);bottom:62px;z-index:6;font-size:13px;color:var(--dim);letter-spacing:.04em;transition:opacity .6s}
+body[data-s=deep] #legal{opacity:0}
+</style>
+<div id="anchor"><div id="press" class="cz">Press any button</div><nav id="menu" aria-label="Main menu"></nav></div>
+<div id="legal">© 2026 Go-Quest · v0.1.0</div>
+
+<style>
+#panel{position:fixed;left:0;right:0;top:0;bottom:52px;z-index:7;overflow-y:auto;padding:clamp(16px,4vh,44px) max(5vw,16px) 28px;display:none}
+body[data-s=deep] #panel{display:block;animation:rise .6s ease-out}
+.pn{max-width:1120px;margin:0 auto}
+.ph h2{margin:0;font:400 calc(34px*var(--ts))/1.1 Cinzel,serif;color:var(--hi);text-shadow:0 0 18px rgba(255,200,120,.25)}
+.ph p{margin:4px 0 0;color:var(--dim);font-size:15px}
+.rule{display:block;position:relative;height:1px;margin:16px 0 4px;background:linear-gradient(90deg,var(--line),rgba(214,178,104,.25) 60%,transparent)}
+.rule::after{content:"";position:absolute;left:0;top:-4px;width:7px;height:7px;background:var(--gold);transform:rotate(45deg)}
+.split{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:clamp(16px,4vw,56px);margin-top:22px;align-items:start}
+.row{display:flex;justify-content:space-between;gap:12px;width:100%;padding:13px 18px;font:400 calc(19px*var(--ts)) Cinzel,serif;text-align:left}
+.row small{font:500 15px "Cormorant Garamond",serif;color:var(--dim)}
+.row.on small{color:var(--gold)}
+.detail{background:linear-gradient(rgba(16,13,20,.8),rgba(8,7,11,.8));border:1px solid rgba(214,178,104,.22);padding:clamp(18px,3vw,30px);min-height:340px}
+.detail h3{margin:0;font:400 calc(28px*var(--ts)) Cinzel,serif;color:var(--hi)}
+.detail .tag{margin:2px 0 14px;color:var(--gold);font-style:italic}
+.detail p{margin:0 0 14px;max-width:62ch}
+.gear{font-size:16px;color:var(--dim);border-top:1px solid rgba(214,178,104,.18);padding-top:12px}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:8px 28px;margin:16px 0}
+.stat{display:grid;grid-template-columns:1fr auto;font-size:16px}
+.stat b{font:600 15px Cinzel,serif;color:var(--hi)}
+.bar{grid-column:1/-1;height:3px;background:rgba(255,255,255,.08);margin-top:3px}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,#7d5a24,var(--gold))}
+.lvl{font:600 15px Cinzel,serif;color:var(--gold);float:right;margin-top:8px}
+.field{display:flex;flex-wrap:wrap;gap:16px;align-items:center;margin-top:28px;max-width:640px}
+.field label{font:400 15px Cinzel,serif;color:var(--dim);width:100%}
+input.it{flex:1 1 260px;font:400 calc(26px*var(--ts)) Cinzel,serif;color:var(--hi);background:rgba(8,7,11,.7);border:0;border-bottom:1px solid var(--line);padding:12px 18px;user-select:text}
+.act{padding:12px 26px;font:400 calc(18px*var(--ts)) Cinzel,serif}
+.slot{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:6px 22px;align-items:center;width:100%;padding:18px 22px;text-align:left;border-bottom:1px solid rgba(214,178,104,.12)}
+.slot .num{font:400 34px Cinzel,serif;color:var(--gold);width:1.6em;text-align:center}
+.slot .nm{font:400 calc(22px*var(--ts)) Cinzel,serif;color:var(--hi)}
+.slot .meta{color:var(--dim);font-size:16px}
+.slot .rt{text-align:right;font-size:15px;color:var(--dim);white-space:nowrap}
+.slot .rt b{display:block;font:600 16px Cinzel,serif;color:var(--ink)}
+.slot.empty .nm{color:var(--dim)}
+.note{font-size:14px;color:var(--dim);margin:14px 0 0;font-style:italic}
+@media(max-width:760px){.split{grid-template-columns:1fr}.detail{min-height:0}.slot{grid-template-columns:auto minmax(0,1fr)}.slot .rt{grid-column:2;text-align:left}.slot .rt b{display:inline;margin-right:8px}}
+</style>
+<main id="panel" aria-live="polite"></main>
+
+<style>
+.tabs{display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px;margin-top:18px}
+.tab{padding:8px 16px;font:400 calc(17px*var(--ts)) Cinzel,serif;color:var(--dim);border-bottom:1px solid transparent}
+.tab.act{color:var(--hi);border-bottom-color:var(--gold)}
+.tabk{font:600 12px Cinzel,serif;color:var(--dim);border:1px solid rgba(214,178,104,.3);padding:2px 7px}
+.orows{max-width:880px;margin-top:14px}
+.orow{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px 20px;padding:11px 18px;cursor:pointer}
+.orow .rl{font-size:calc(20px*var(--ts))}
+.rc{display:flex;align-items:center;gap:12px;white-space:nowrap}
+.sl{display:flex;gap:3px}
+.sl i{width:15px;height:15px;border:1px solid rgba(214,178,104,.35);transform:skewX(-14deg)}
+.sl i.f{background:linear-gradient(#e7c67f,#9c7432);border-color:#e7c67f}
+.num{font:600 15px Cinzel,serif;width:2ch;text-align:right;color:var(--hi)}
+.cy{display:flex;align-items:center;gap:6px}
+.cy span{padding:6px 10px;color:var(--gold);font-size:16px}
+.cy b{font:400 calc(17px*var(--ts)) Cinzel,serif;min-width:8.5em;text-align:center;color:var(--hi);font-weight:400}
+.kv{font:400 15px Cinzel,serif;color:var(--hi);font-weight:400}
+@media(max-width:600px){.orow{grid-template-columns:1fr}.rc{justify-content:flex-end}.cy b{min-width:6em}}
+#crd{height:calc(100vh - 230px);overflow:hidden;margin-top:12px;-webkit-mask-image:linear-gradient(transparent,#000 12%,#000 85%,transparent);mask-image:linear-gradient(transparent,#000 12%,#000 85%,transparent)}
+#crd .in{text-align:center;padding:40vh 0}
+#crd h4{margin:48px 0 8px;font:400 15px Cinzel,serif;color:var(--gold);letter-spacing:.08em}
+#crd div{font:400 calc(21px*var(--ts)) Cinzel,serif;color:var(--hi);line-height:1.7}
+#crd .big{font-size:40px;margin-bottom:6px}
+</style>
+
+<style>
+#dlg{position:fixed;inset:0;z-index:8;display:grid;place-items:center;background:rgba(0,0,0,.55);padding:16px}
+#dlg[hidden]{display:none}
+.box{width:min(580px,100%);text-align:center;padding:30px clamp(18px,4vw,40px) 24px;background:linear-gradient(#15111a,#0a080d);position:relative;animation:rise .35s ease-out}
+.box::before,.box::after{content:"";position:absolute;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,var(--gold),transparent)}
+.box::before{top:0}.box::after{bottom:0}
+.box h3{margin:0 0 10px;font:400 calc(24px*var(--ts)) Cinzel,serif;color:var(--hi)}
+.box p{margin:0 0 6px;color:var(--ink)}
+.sum{display:grid;grid-template-columns:auto auto;justify-content:center;gap:4px 18px;margin:12px 0 4px;text-align:left;font-size:17px}
+.sum span{color:var(--dim)}
+.btns{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 10px;margin-top:20px}
+.btns .it{padding:10px 26px;font:400 calc(18px*var(--ts)) Cinzel,serif;min-width:140px}
+#help{position:fixed;left:0;right:0;bottom:0;height:52px;z-index:9;display:none;align-items:center;justify-content:space-between;gap:16px;padding:0 max(3vw,14px);background:linear-gradient(transparent,rgba(0,0,0,.85) 40%)}
+#help::before{content:"";position:absolute;left:0;right:0;top:8px;height:1px;background:linear-gradient(90deg,transparent,rgba(214,178,104,.35) 20%,rgba(214,178,104,.35) 80%,transparent)}
+body[data-s=deep] #help,body[data-s=main] #help{display:flex}
+#helpTxt{font-size:16px;color:var(--ink);font-style:italic;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;padding-top:8px}
+#hints{display:flex;gap:6px;padding-top:8px;flex:none}
+.hint{display:flex;align-items:center;gap:7px;padding:6px 8px;font-size:15px;color:var(--ink);min-height:40px}
+.hint kbd{font:600 11px Cinzel,serif;color:var(--hi);border:1px solid rgba(214,178,104,.45);padding:3px 6px;background:rgba(0,0,0,.4)}
+@media(max-width:600px){#helpTxt{display:none}#help{justify-content:flex-end}}
+</style>
+<div id="dlg" hidden role="dialog" aria-modal="true"></div>
+<footer id="help"><div id="helpTxt"></div><div id="hints"></div></footer>
+<div id="grain"></div>
+<div id="flash"></div>
+
+<style>
+#load{position:fixed;inset:0;z-index:11;background:#050407;display:none}
+#load.on{display:block;animation:rise .6s}
+#load img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:blur(5px) brightness(.32) saturate(.7);transform:scale(1.08)}
+#load .lb{position:absolute;left:max(6vw,18px);right:max(6vw,18px);bottom:max(8vh,40px)}
+#load h3{margin:0;font:400 clamp(28px,5vw,48px)/1.1 Cinzel,serif;color:var(--hi)}
+#load p{margin:14px 0 22px;max-width:60ch;font-style:italic}
+#load .pg{height:2px;background:rgba(255,255,255,.08)}
+#load .pg i{display:block;height:100%;width:0;background:linear-gradient(90deg,#7d5a24,var(--hi));box-shadow:0 0 10px var(--gold)}
+#cine{position:fixed;inset:0;z-index:12;background:#000;display:none;flex-direction:column;align-items:center;justify-content:center;gap:22px;padding:8vh 8vw;text-align:center;cursor:pointer}
+#cine.on{display:flex}
+#cine p{margin:0;max-width:40ch;font:italic 400 clamp(19px,2.4vw,26px)/1.5 "Cormorant Garamond",serif;color:#cfc4ad;opacity:0;transform:translateY(8px);transition:opacity 1.6s,transform 1.6s}
+#cine p.h{font:400 clamp(22px,3vw,34px) Cinzel,serif;color:var(--hi);font-style:normal}
+#cine p.v{opacity:1;transform:none}
+#cine small{position:absolute;bottom:7vh;font:400 14px Cinzel,serif;letter-spacing:.16em;color:var(--dim);opacity:0;transition:opacity 1s}
+#cine.rd small{opacity:1;animation:pulse 2.6s infinite}
+</style>
+<div id="load"><img src="bg.jpg" alt=""><div class="lb"><h3 id="lName"></h3><p id="lTip"></p><div class="pg"><i id="lBar"></i></div></div></div>
+<div id="cine"></div>
+
+<script>
+{
+const W=1672,H=941,$=s=>document.querySelector(s),B=document.body;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+
+/* ---------- data ---------- */
+const STATS=['Vigor','Will','Stamina','Might','Finesse','Lore','Devotion','Fortune'];
+const ORIG=[
+{n:'Lantern-Bearer',tag:'A wanderer who keeps the last true flame.',d:'Sworn to carry one of the old lanterns through the drowned valleys. Balanced in body and will, and the only origin that begins with a fully charged lantern.',g:'Iron lantern · Longsword · Kite shield · Travel cloak',st:[12,11,11,12,12,9,11,10]},
+{n:'Ashen Knight',tag:'Armoured remnant of a fallen order.',d:'Last of the knights who guarded the roots of the Great Tree. Heavy plate and a heavier blade; slow to tire, slower to fall.',g:'Greatsword · Ashen plate · Tower shield',st:[15,8,13,16,10,7,9,8]},
+{n:'Grave Scholar',tag:'Reads the names written on the dead.',d:'An archivist of the crypts who learned that names have weight. Fragile in the body, but commands sorceries drawn from gravestones.',g:'Bone staff · Grave tome · Scholar’s robe',st:[9,15,9,7,10,16,8,10]},
+{n:'Thornwitch',tag:'Bleeds the forest into hexes.',d:'Raised in the crimson wood beneath the red moon. Her hexes grow thorns from spilled blood; quick hands, quicker temper.',g:'Thorn sickle · Briar seal · Bark mantle',st:[10,12,10,8,14,11,13,9]},
+{n:'Pilgrim of the Tree',tag:'Walks the long road toward the light.',d:'A devout traveller who has seen the Tree burn in dreams. Channels incantations of golden light and mends allies.',g:'Pilgrim’s mace · Sacred sapling · Wool habit',st:[11,13,10,11,9,8,16,8]},
+{n:'Hollow',tag:'Wakes with nothing — not even a name.',d:'Found face-down in the ruins, remembering nothing. Weak in every way, and free to become anything.',g:'Broken hilt · Rags',st:[10,10,10,10,10,10,10,10]}];
+const lvl=o=>o.st.reduce((a,b)=>a+b,0)-79;
+const KEEP=[
+{n:'Ember Seed',d:'A seed still warm at its core. Your lantern holds one extra charge.'},
+{n:'Gravewarden’s Coin',d:'Once placed on the tongues of the dead. Death will refuse you, once.'},
+{n:'Silver Thread',d:'Spun from moonlight. Hidden items glint faintly when you pass.'},
+{n:'Crimson Leaf',d:'Fallen from the red wood. Reveals paths that only exist under the red moon.'},
+{n:'Lantern Oil',d:'Three flasks of pale oil. Rekindle a dying flame anywhere.'},
+{n:'Nothing',d:'You need nothing. You bring nothing.'}];
+const NAMES=['Aldric','Maelis','Corvane','Isolde','Thane','Ysolde','Garrick','Seraphine','Brannoc','Elowen','Rook','Vesper'];
+const TIPS=['Lanterns can be rekindled at any wayshrine. Resting there restores your flame, but the dead rise again.','Under the red moon, some bridges appear that do not exist by day.','The Great Tree’s light weakens the further you descend into the fog.','Guarding with a lantern raised will stagger spirits, but burns oil quickly.','Petals of the crimson wood can be traded to the Thornwitch for rare hexes.'];
+const day=864e5;
+const DEF_SAVES=[{name:'Sir Caedric',o:1,lv:42,loc:'Hollowmere Cathedral',time:137560,saved:Date.now()-2*day,sample:1},{name:'Wren',o:3,lv:17,loc:'The Weeping Aqueduct',time:39922,saved:Date.now()-9*day,sample:1},null];
+let saves=store.get('aelmoor.saves.v1',null)||DEF_SAVES;
+const putSaves=()=>store.set('aelmoor.saves.v1',saves);
+
+const rm0=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const TABS=[
+{n:'Game',rows:[
+{k:'lang',n:'Language',t:'c',o:['English','Français','Deutsch','Español','日本語'],d:0,h:'Language used for menus, subtitles and item text.'},
+{k:'mode',n:'Lantern Mode',t:'c',o:['Gentle','Standard','Grim'],d:1,h:'Grim: enemies strike harder and your lantern burns out faster.'},
+{k:'subs',n:'Subtitles',t:'b',d:1,h:'Show subtitles during dialogue and cinematics.'},
+{k:'hud',n:'HUD',t:'c',o:['Always','Auto','Off'],d:0,h:'Auto hides the HUD while you are out of combat.'},
+{k:'shake',n:'Camera Shake',t:'s',d:6,h:'Strength of camera shake from heavy impacts.'},
+{k:'lock',n:'Auto Lock-On',t:'b',d:1,h:'Switch to the next target automatically when the current one falls.'},
+{k:'blood',n:'Blood Effects',t:'c',o:['Off','Mild','On'],d:2,h:'Amount of blood shown in combat.'}]},
+{n:'Sound',rows:[
+{k:'master',n:'Master Volume',t:'s',d:8,h:'Overall volume. The ambience and menu sounds on this screen follow it.'},
+{k:'music',n:'Music',t:'s',d:6,h:'Volume of the title drone and in-game score.'},
+{k:'sfx',n:'Sound Effects',t:'s',d:7,h:'Volume of menu chimes and combat sounds.'},
+{k:'amb',n:'Ambience',t:'s',d:6,h:'Wind through the ruins and other environmental sound.'},
+{k:'voice',n:'Voice',t:'s',d:8,h:'Volume of spoken dialogue.'},
+{k:'menusnd',n:'Menu Sounds',t:'b',d:1,h:'Play a chime when moving and selecting in menus.'}]},
+{n:'Display',rows:[
+{k:'bright',n:'Brightness',t:'s',d:5,h:'Scene brightness. Applies to this title screen immediately.'},
+{k:'grain',n:'Film Grain',t:'b',d:1,h:'A light grain over the image.'},
+{k:'embers',n:'Embers and Leaves',t:'b',d:1,h:'Drifting embers and falling crimson leaves.'},
+{k:'motion',n:'Motion',t:'c',o:['Full','Reduced'],d:rm0?1:0,h:'Reduced turns off camera moves, fades and flicker.'},
+{k:'tsize',n:'Text Size',t:'c',o:['Small','Medium','Large'],d:1,h:'Size of menu and subtitle text.'},
+{k:'win',n:'Screen Mode',t:'c',o:['Fullscreen','Borderless','Windowed'],d:0,h:'How the game window is shown on PC.'}]},
+{n:'Controls',rows:[
+{k:'_nav',n:'Navigate',t:'k',v:'↑ ↓ · W S · D-pad',h:'Move between menu items.'},
+{k:'_adj',n:'Adjust value',t:'k',v:'← → · A D · D-pad',h:'Change the selected setting.'},
+{k:'_ok',n:'Confirm',t:'k',v:'Enter · Space · A',h:'Choose the selected item.'},
+{k:'_bk',n:'Back',t:'k',v:'Esc · Backspace · B',h:'Return to the previous menu.'},
+{k:'_tab',n:'Switch tab',t:'k',v:'Q E · LB RB',h:'Move between option tabs.'},
+{k:'inv',n:'Invert Camera Y',t:'b',d:0,h:'Invert vertical camera movement.'},
+{k:'sens',n:'Camera Speed',t:'s',d:5,h:'How quickly the camera turns.'},
+{k:'vib',n:'Vibration',t:'b',d:1,h:'Controller vibration on hits and heavy landings.'}]}];
+const ROWS={};TABS.forEach(t=>t.rows.forEach(r=>ROWS[r.k]=r));
+const O=Object.assign(Object.fromEntries(Object.values(ROWS).filter(r=>r.t!=='k').map(r=>[r.k,r.d])),store.get('aelmoor.opts.v1',{}));
+const vol=k=>O[k]/10;
+
+/* ---------- audio ---------- */
+let AC=null,dr=null;
+function audio(){if(AC)return;try{AC=new(window.AudioContext||window.webkitAudioContext)();drone()}catch(e){AC=null}}
+function tone(f1,f2,dur,type,g,dl=0){if(!AC||!O.menusnd)return;const t=AC.currentTime+dl,o=AC.createOscillator(),n=AC.createGain(),v=Math.max(g*vol('master')*vol('sfx'),.0002);o.type=type;o.frequency.setValueAtTime(f1,t);o.frequency.exponentialRampToValueAtTime(f2,t+dur);n.gain.setValueAtTime(.0001,t);n.gain.exponentialRampToValueAtTime(v,t+.012);n.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(n).connect(AC.destination);o.start(t);o.stop(t+dur+.05)}
+const sfx={move(){tone(1500,1150,.07,'sine',.05)},ok(){tone(660,655,.8,'sine',.09);tone(990,985,1,'sine',.05,.04);tone(1320,1315,.7,'triangle',.02,.09)},back(){tone(520,300,.2,'triangle',.07)},tick(){tone(950,940,.04,'square',.012)},start(){tone(98,49,2,'sine',.3);tone(784,780,2.2,'sine',.06,.1);tone(1175,1170,2.4,'sine',.035,.3)},deny(){tone(180,150,.18,'square',.03)}};
+function drone(){if(!AC)return;try{const g=AC.createGain(),f=AC.createBiquadFilter(),l=AC.createOscillator(),lg=AC.createGain();g.gain.value=0;f.type='lowpass';f.frequency.value=340;l.frequency.value=.06;lg.gain.value=140;l.connect(lg).connect(f.frequency);
+[[55,'sawtooth'],[55.35,'sawtooth'],[82.4,'sine'],[110.2,'sine']].forEach(([fr,ty])=>{const o=AC.createOscillator();o.type=ty;o.frequency.value=fr;o.connect(f);o.start()});f.connect(g).connect(AC.destination);l.start();
+const len=AC.sampleRate*3,buf=AC.createBuffer(1,len,AC.sampleRate),d=buf.getChannelData(0);for(let i=0;i<len;i++)d[i]=Math.random()*2-1;const ns=AC.createBufferSource();ns.buffer=buf;ns.loop=true;const bp=AC.createBiquadFilter();bp.type='bandpass';bp.frequency.value=420;bp.Q.value=.7;const l2=AC.createOscillator(),l2g=AC.createGain();l2.frequency.value=.11;l2g.gain.value=220;l2.connect(l2g).connect(bp.frequency);const wg=AC.createGain();wg.gain.value=0;ns.connect(bp).connect(wg).connect(AC.destination);ns.start();l2.start();dr={g,wg};mix()}catch(e){}}
+function mix(){if(!dr)return;const t=AC.currentTime;dr.g.gain.setTargetAtTime(.05*vol('master')*vol('music'),t,.4);dr.wg.gain.setTargetAtTime(.05*vol('master')*vol('amb'),t,.4)}
+
+/* ---------- options apply ---------- */
+function apply(){document.documentElement.style.setProperty('--ts',[.9,1,1.14][O.tsize]);$('#stage').style.filter='';$('#stage img').style.filter=`brightness(${.6+O.bright*.08})`;$('#grain').style.display=O.grain?'':'none';B.classList.toggle('rm',O.motion===1);mix();requestAnimationFrame(cam)}
+
+/* ---------- camera ---------- */
+const stage=$('#stage'),anchor=$('#anchor');
+function cam(){const vw=innerWidth,vh=innerHeight,por=vw/vh<1.05,short=!por&&vh<520;let s,ox,oy;
+if(!por){s=Math.max(vw/W,vh/H);ox=(vw-W*s)*.8;oy=(vh-H*s)*.5}else{s=Math.min(Math.max(vw/W,vh/H),vw*.98/640);ox=vw/2-1235*s;oy=vh*.03-262*s}
+let z=1,px=0;if(B.dataset.s==='deep'&&O.motion!==1){z=1.07;px=vw*.04}
+const cx=vw/2,cy=vh/2;stage.style.transform=`translate(${cx-(cx-ox)*z+px}px,${cy-(cy-oy)*z}px) scale(${s*z})`;
+B.classList.toggle('por',por);B.classList.toggle('short',short);
+let mx,my;const mh=$('#menu').offsetHeight||($('#press').offsetHeight+10);
+if(short){mx=vw/2;my=Math.min(oy+515*s,vh-48-mh)}else if(!por){mx=Math.min(Math.max(ox+1228*s,190),vw-190);my=Math.min(oy+598*s,vh-64-mh)}else{mx=vw/2;const tb=oy+520*s+10;my=tb+Math.max(0,(vh-64-tb-mh)*.4)}
+anchor.style.left=mx+'px';anchor.style.top=Math.max(my,8)+'px'}
+addEventListener('resize',cam);
+
+/* ---------- screens ---------- */
+const NG={o:0,k:0,name:''};let tab=0,curArg=null;
+const head=(t,sub)=>`<header class="ph"><h2>${t}</h2>${sub?`<p>${sub}</p>`:''}<i class="rule"></i></header>`;
+const fmtT=s=>`${Math.floor(s/3600)}:${String(Math.floor(s/60)%60).padStart(2,'0')}:${String(s%60).padStart(2,'0')}`;
+const fmtD=t=>new Date(t).toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'});
+const latest=()=>saves.map((s,i)=>s&&{s,i}).filter(Boolean).sort((a,b)=>b.s.saved-a.s.saved)[0];
+const ROM=['I','II','III'];
+
+const SCR={
+press:{},
+main:{lr:1,help:'The lanterns of Aelmoor await.'},
+origin:{help:'Choose who you were before the fog.',render:()=>`<div class="pn">${head('Choose Your Origin','Character creation · step 1 of 3')}<div class="split"><div>${ORIG.map((o,i)=>`<button class="it row" data-a="pickO" data-o="${i}" data-h="${o.tag}">${o.n}<small>Lv ${lvl(o)}</small></button>`).join('')}</div><div class="detail" id="det"></div></div></div>`,
+ first:()=>NG.o,onFocus(el){const o=ORIG[+el.dataset.o];$('#det').innerHTML=`<span class="lvl">Level ${lvl(o)}</span><h3>${o.n}</h3><div class="tag">${o.tag}</div><p>${o.d}</p><div class="stats">${o.st.map((v,i)=>`<div class="stat">${STATS[i]}<b>${v}</b><span class="bar"><i style="width:${v/20*100}%"></i></span></div>`).join('')}</div><div class="gear">Starting equipment: ${o.g}</div>`}},
+keep:{help:'A keepsake is carried from the old life into the new.',render:()=>`<div class="pn">${head('Choose a Keepsake',`Character creation · step 2 of 3 · ${ORIG[NG.o].n}`)}<div class="split"><div>${KEEP.map((k,i)=>`<button class="it row" data-a="pickK" data-k2="${i}">${k.n}</button>`).join('')}</div><div class="detail" id="det"></div></div></div>`,
+ first:()=>NG.k,onFocus(el){const k=KEEP[+el.dataset.k2];$('#det').innerHTML=`<h3>${k.n}</h3><div class="tag">Keepsake</div><p>${k.d}</p>`}},
+name:{help:'Up to 16 letters. This is the name others will speak.',render:()=>`<div class="pn">${head('Name Your Character',`Character creation · step 3 of 3 · ${ORIG[NG.o].n}, ${KEEP[NG.k].n}`)}<div class="field"><label for="nm">Name</label><input class="it" id="nm" maxlength="16" autocomplete="off" spellcheck="false" value="${esc(NG.name)}" placeholder="Wanderer" data-h="Type a name, then press Enter."><button class="it act" data-a="rand" data-h="Pick a name from the old tongue.">Random</button></div><div class="btns" style="justify-content:flex-start;margin-top:30px"><button class="it act" data-a="nameOk" data-h="Review your character.">Confirm</button></div></div>`},
+ngConfirm:{modal:1,lr:1,render:()=>{const o=ORIG[NG.o];return `<div class="box"><h3>Begin your journey?</h3><div class="sum"><span>Name</span><b>${esc(NG.name||'Wanderer')}</b><span>Origin</span><b>${o.n}</b><span>Level</span><b>${lvl(o)}</b><span>Keepsake</span><b>${KEEP[NG.k].n}</b></div><div class="btns"><button class="it" data-a="begin">Begin</button><button class="it" data-a="back">Go back</button></div></div>`}},
+load:{help:'Choose a save to continue from, or delete one.',render:()=>`<div class="pn">${head('Load Game','Three save slots')}<div style="margin-top:14px">${saves.map((s,i)=>s?`<button class="it slot" data-a="slot" data-s="${i}" data-h="${esc(s.loc)} · ${ORIG[s.o].n}"><span class="num">${ROM[i]}</span><span><span class="nm">${esc(s.name)}</span><br><span class="meta">Level ${s.lv} ${ORIG[s.o].n} · ${esc(s.loc)}</span></span><span class="rt"><b>${fmtT(s.time)}</b>${fmtD(s.saved)}</span></button>`:`<button class="it slot empty" data-a="empty" data-h="Begin a New Game to fill this slot."><span class="num">${ROM[i]}</span><span class="nm">No data</span></button>`).join('')}</div>${saves.some(s=>s&&s.sample)?'<p class="note">Slots with Sir Caedric and Wren are sample saves.</p>':''}</div>`},
+slotAct:{modal:1,lr:1,render:i=>{const s=saves[i];return `<div class="box"><h3>${esc(s.name)}</h3><p>Level ${s.lv} ${ORIG[s.o].n}</p><p style="color:var(--dim)">${esc(s.loc)} · ${fmtT(s.time)}</p><div class="btns"><button class="it" data-a="doLoad">Load</button><button class="it" data-a="askDel">Delete</button><button class="it" data-a="back">Cancel</button></div></div>`}},
+del:{modal:1,lr:1,render:i=>`<div class="box"><h3>Delete this save?</h3><p>${esc(saves[i].name)} will be lost. This cannot be undone.</p><div class="btns"><button class="it" data-a="back">Cancel</button><button class="it" data-a="doDel">Delete</button></div></div>`},
+opt:{help:'',render:()=>`<div class="pn">${head('Options','Changes are saved as you make them')}<div class="tabs"><span class="tabk">Q</span>${TABS.map((t,i)=>`<button class="tab ${i===tab?'act':''}" data-tab="${i}">${t.n}</button>`).join('')}<span class="tabk">E</span></div><div class="orows">${TABS[tab].rows.map(r=>`<div class="it orow" data-k="${r.k}" data-h="${r.h}">${rowIn(r)}</div>`).join('')}<div class="btns" style="justify-content:flex-start;margin-top:18px"><button class="it act" data-a="reset" data-h="Return every setting on this tab to its default.">Restore defaults</button></div></div></div>`},
+cred:{help:'↑ ↓ to change speed.',render:()=>`<div class="pn">${head('Credits','Sample credits — replace with your team')}<div id="crd"><div class="in">${CREDITS}</div></div></div>`},
+quit:{modal:1,lr:1,render:()=>`<div class="box"><h3>Quit Game</h3><p>Return to the waking world?</p><div class="btns"><button class="it" data-a="back">Stay</button><button class="it" data-a="doQuit">Quit</button></div></div>`}
+};
+const CREDITS=`<div class="big">Lanterns of Aelmoor</div><div style="font-size:18px;color:var(--gold)">A Go-Quest production</div>`+[['Game Director','Mara Elwood'],['Lead Designer','Tobias Rhee'],['Pixel Art','Ines Vargas · Kofi Mensah · Lu Yan'],['World and Story','Aurelie Duval'],['Combat Design','Sam Okafor'],['Music and Sound','The Hollow Choir'],['Programming','Dev Patel · Nora Lindqvist'],['Quality Assurance','The Lantern Watch'],['Special Thanks','Everyone who carried a light through the fog']].map(([r,n])=>`<h4>${r}</h4><div>${n}</div>`).join('')+`<h4>&nbsp;</h4><div style="color:var(--dim)">Thank you for playing.</div>`;
+function rowIn(r){const v=O[r.k];let c;
+if(r.t==='s')c=`<span class="sl">${Array.from({length:10},(_,i)=>`<i data-v="${i+1}" class="${i<v?'f':''}"></i>`).join('')}</span><b class="num">${v}</b>`;
+else if(r.t==='k')c=`<b class="kv">${r.v}</b>`;
+else c=`<span class="cy"><span data-d="-1">◂</span><b>${r.t==='b'?(v?'On':'Off'):r.o[v]}</b><span data-d="1">▸</span></span>`;
+return `<span class="rl">${r.n}</span><span class="rc">${c}</span>`}
+function adj(k,d,set){const r=ROWS[k];if(!r||r.t==='k')return;let v=O[k];
+if(set!=null)v=set;else if(r.t==='s')v=Math.min(10,Math.max(0,v+d));else if(r.t==='b')v=v?0:1;else v=(v+d+r.o.length)%r.o.length;
+if(v===O[k])return;O[k]=v;store.set('aelmoor.opts.v1',O);const el=document.querySelector(`.orow[data-k="${k}"]`);if(el)el.innerHTML=rowIn(r);apply();sfx.tick()}
+
+/* ---------- navigation ---------- */
+const panel=$('#panel'),dlg=$('#dlg');let cur='press',idx=0,stack=[];
+const root=()=>SCR[cur].modal?dlg:cur==='main'?$('#menu'):panel;
+const items=()=>[...root().querySelectorAll('.it:not(:disabled)')];
+function help(t){$('#helpTxt').textContent=t}
+function focus(i,silent){const L=items();if(!L.length)return;i=(i+L.length)%L.length;if(!silent&&i!==idx)sfx.move();L.forEach(e=>e.classList.remove('on'));const el=L[i];el.classList.add('on');idx=i;
+if(el.tagName==='INPUT')el.focus({preventScroll:true});else if(document.activeElement&&document.activeElement.tagName==='INPUT')document.activeElement.blur();
+el.scrollIntoView({block:'nearest'});help(el.dataset.h||SCR[cur].help||'');SCR[cur].onFocus&&SCR[cur].onFocus(el)}
+function hints(){const deep=cur!=='main';$('#hints').innerHTML=(cur==='opt'?'<button class="hint" data-h2="tab"><kbd>Q</kbd><kbd>E</kbd>Tabs</button><span class="hint"><kbd>←</kbd><kbd>→</kbd>Adjust</span>':'')+'<button class="hint" data-h2="ok"><kbd>Enter</kbd>Select</button>'+(deep?'<button class="hint" data-h2="back"><kbd>Esc</kbd>Back</button>':'')}
+function open(name,arg,i){cur=name;curArg=arg;const sc=SCR[name];
+B.dataset.s=name==='press'?'press':name==='main'?'main':(sc.modal&&B.dataset.s!=='deep'?B.dataset.s:'deep');
+if(sc.modal){dlg.innerHTML=sc.render(arg);dlg.hidden=false}else{dlg.hidden=true;dlg.innerHTML='';if(name==='main')menu();else if(sc.render)panel.innerHTML=sc.render(arg)}
+if(name==='cred')scrollCred();
+hints();help(sc.help||'');cam();idx=-1;focus(i!=null?i:sc.first?sc.first():0,true)}
+function go(name,arg){stack.push({n:cur,a:curArg,i:idx});sfx.ok();open(name,arg)}
+function back(){if(!stack.length)return;const p=stack.pop();sfx.back();open(p.n,p.a,p.i)}
+function home(){stack=[];open('main')}
+function menu(){const has=!!latest();$('#menu').innerHTML=[['cont','Continue',has?'Resume your most recent save.':'No saves yet.'],['new','New Game','Begin a new journey.'],['load','Load Game','Choose a save slot.'],['opt','Options','Game, sound, display and controls.'],['cred','Credits','Those who kept the flame.'],['quit','Quit Game','Leave Aelmoor.']].map(([a,n,h])=>`<button class="it mi cz" data-a="${a}" data-h="${h}" ${a==='cont'&&!has?'disabled':''}>${n}</button>`).join('')}
+
+const ACT={
+cont(){const l=latest();if(l){sfx.ok();loadGame(l.s)}},
+new(){NG.o=0;NG.k=0;NG.name='';go('origin')},
+load(){go('load')},opt(){go('opt')},cred(){go('cred')},quit(){go('quit')},
+pickO(el){NG.o=+el.dataset.o;go('keep')},
+pickK(el){NG.k=+el.dataset.k2;go('name')},
+rand(){const i=$('#nm');i.value=NAMES[Math.floor(Math.random()*NAMES.length)];NG.name=i.value;sfx.tick()},
+nameOk(){NG.name=($('#nm').value||'').trim().slice(0,16);go('ngConfirm')},
+begin(){beginNG()},back(){back()},
+slot(el){go('slotAct',+el.dataset.s)},empty(){sfx.deny()},
+doLoad(){sfx.ok();loadGame(saves[curArg])},askDel(){const i=curArg;stack.pop();open('load',null,i);go('del',i)},
+doDel(){const i=curArg;saves[i]=null;putSaves();sfx.back();stack.pop();open('load',null,i)},
+reset(){TABS[tab].rows.forEach(r=>{if(r.t!=='k')O[r.k]=r.d});store.set('aelmoor.opts.v1',O);apply();sfx.ok();open('opt',null,idx)},
+doQuit(){sfx.back();dlg.hidden=true;cine(['<p class="h">Farewell, Lantern-Bearer.</p>','The fog closes behind you. The lanterns will wait.'],()=>{stack=[];open('press')},'Press any button to return')}
+};
+function act(el){if(!el)return;if(el.dataset.k&&el.classList.contains('orow')){adj(el.dataset.k,1);return}const f=ACT[el.dataset.a];if(f)f(el)}
+function switchTab(d){if(cur!=='opt')return;tab=(tab+d+TABS.length)%TABS.length;sfx.move();open('opt',null,0)}
+
+/* ---------- flows ---------- */
+function beginNG(){const o=ORIG[NG.o],name=NG.name||'Wanderer';let i=saves.findIndex(s=>!s);if(i<0)i=saves.reduce((m,s,j)=>s.saved<saves[m].saved?j:m,0);
+saves[i]={name,o:NG.o,lv:lvl(o),loc:'The Weeping Arches',time:0,saved:Date.now(),keep:NG.k};putSaves();sfx.start();dlg.hidden=true;
+cine(['In the Age of Dimming, the lanterns of Aelmoor went out one by one.','The Great Tree still burns above the ruined city, but its light no longer reaches the ground.',`${esc(name)}, ${o.n}, you carry the last flame.`,'<p class="h">Prologue · The Weeping Arches</p>',`End of demo · saved to slot ${ROM[i]}`],home)}
+let loading=false;
+function loadGame(s){loading=true;dlg.hidden=true;$('#lName').textContent=s.loc;$('#lTip').textContent=TIPS[Math.floor(Math.random()*TIPS.length)];const L=$('#load'),bar=$('#lBar');L.classList.add('on');bar.style.width='0';const t0=performance.now(),dur=2600;
+(function step(t){const p=Math.min(1,(t-t0)/dur);bar.style.width=(p*100)+'%';if(p<1)requestAnimationFrame(step);else{L.classList.remove('on');loading=false;cine([`<p class="h">${esc(s.name)}</p>`,`Level ${s.lv} ${ORIG[s.o].n}, resting at ${esc(s.loc)}.`,'The demo ends here. Your journey would continue from this wayshrine.'],home)}})(t0)}
+let cineSt=null;
+function cine(lines,done,prompt='Press any button'){const c=$('#cine');c.innerHTML=lines.map(l=>l.startsWith('<p')?l:`<p>${l}</p>`).join('')+`<small>${prompt}</small>`;c.className='on';const ps=[...c.querySelectorAll('p')],T=[];
+cineSt={ready:false,done,finish(){T.forEach(clearTimeout);ps.forEach(p=>p.classList.add('v'));c.classList.add('rd');cineSt.ready=true}};
+const gap=O.motion===1?250:1700;ps.forEach((p,i)=>T.push(setTimeout(()=>p.classList.add('v'),200+i*gap)));T.push(setTimeout(()=>cineSt&&cineSt.finish(),200+ps.length*gap))}
+function cineKey(){if(!cineSt.ready){cineSt.finish();return}const d=cineSt.done;cineSt=null;$('#cine').className='';d()}
+let credRaf=0,credSpd=.6;
+function scrollCred(){cancelAnimationFrame(credRaf);credSpd=.6;const run=()=>{const c=$('#crd');if(cur!=='cred'||!c)return;c.scrollTop+=credSpd;if(c.scrollTop+c.clientHeight>=c.scrollHeight-1)c.scrollTop=0;credRaf=requestAnimationFrame(run)};credRaf=requestAnimationFrame(run)}
+function start(){audio();sfx.start();const f=$('#flash');f.classList.add('go');requestAnimationFrame(()=>requestAnimationFrame(()=>f.classList.remove('go')));home()}
+
+/* ---------- input ---------- */
+function input(c){if(loading)return;if(cineSt){cineKey();return}audio();if(cur==='press'){start();return}
+if(cur==='cred'&&(c==='up'||c==='down')){credSpd=c==='down'?Math.min(credSpd+.8,4):Math.max(credSpd-.8,-2);return}
+const L=items(),el=L[idx];
+if(c==='up')focus(idx-1);else if(c==='down')focus(idx+1);
+else if(c==='left'||c==='right'){const d=c==='left'?-1:1;if(el&&el.dataset.k)adj(el.dataset.k,d);else if(SCR[cur].lr)focus(idx+d)}
+else if(c==='ok')act(el);else if(c==='back')back();else if(c==='lb')switchTab(-1);else if(c==='rb')switchTab(1)}
+const KEYS={ArrowUp:'up',w:'up',W:'up',ArrowDown:'down',s:'down',S:'down',ArrowLeft:'left',a:'left',A:'left',ArrowRight:'right',d:'right',D:'right',Enter:'ok',' ':'ok',Escape:'back',Backspace:'back',q:'lb',Q:'lb',e:'rb',E:'rb','[':'lb',']':'rb'};
+addEventListener('keydown',e=>{const inInput=e.target.tagName==='INPUT';let c=KEYS[e.key];
+if(inInput){if(e.key==='Enter'){e.preventDefault();ACT.nameOk();return}if(!['Escape','ArrowUp','ArrowDown'].includes(e.key))return}
+if(cur==='press'||cineSt){if(['Shift','Control','Alt','Meta','Tab'].includes(e.key))return;e.preventDefault();input('any');return}
+if(!c)return;e.preventDefault();input(c)});
+addEventListener('input',e=>{if(e.target.id==='nm')NG.name=e.target.value});
+let noClick=0;
+document.addEventListener('pointerdown',e=>{if(cineSt||cur==='press'){if(!loading){e.preventDefault();noClick=performance.now()+450;input('any')}}},true);
+document.addEventListener('click',e=>{if(cineSt||cur==='press'||loading||performance.now()<noClick)return;audio();
+const h=e.target.closest('[data-h2]');if(h){const k=h.dataset.h2;if(k==='tab')switchTab(1);else input(k);return}
+const tb=e.target.closest('[data-tab]');if(tb){tab=+tb.dataset.tab;sfx.move();open('opt',null,0);return}
+if(SCR[cur].modal&&e.target===dlg){back();return}
+const el=e.target.closest('.it');if(!el||!root().contains(el)||el.disabled)return;const L=items(),i=L.indexOf(el);if(i!==idx)focus(i,true);
+const dv=e.target.closest('[data-v]'),dd=e.target.closest('[data-d]');
+if(el.dataset.k&&dv){adj(el.dataset.k,0,+dv.dataset.v);return}if(el.dataset.k&&dd){adj(el.dataset.k,+dd.dataset.d);return}
+if(el.tagName==='INPUT')return;act(el)});
+document.addEventListener('mouseover',e=>{if(cineSt||cur==='press')return;const el=e.target.closest('.it');if(!el||!root().contains(el)||el.disabled)return;const i=items().indexOf(el);if(i>=0&&i!==idx)focus(i)});
+
+/* gamepad */
+const gpT={};
+function pollGP(t){const gs=navigator.getGamepads?[...navigator.getGamepads()].filter(Boolean):[];const g=gs[0];if(!g)return;const b=i=>!!(g.buttons[i]&&g.buttons[i].pressed),ax=g.axes[0]||0,ay=g.axes[1]||0;
+const st={up:b(12)||ay<-.55,down:b(13)||ay>.55,left:b(14)||ax<-.55,right:b(15)||ax>.55,ok:b(0)||b(9),back:b(1),lb:b(4),rb:b(5)};
+for(const k in st){if(st[k]){const rep=k==='up'||k==='down'||k==='left'||k==='right';if(gpT[k]==null){gpT[k]=t+380;input(cur==='press'||cineSt?'any':k)}else if(rep&&t>gpT[k]){gpT[k]=t+110;input(k)}}else gpT[k]=null}}
+
+/* ---------- embers, leaves, lantern flicker ---------- */
+const cv=$('#fx'),cx=cv.getContext('2d');let P=[],dpr=1;
+function size(){dpr=Math.min(devicePixelRatio||1,2);cv.width=innerWidth*dpr;cv.height=innerHeight*dpr}
+size();addEventListener('resize',size);
+function spawn(leaf){const w=innerWidth,h=innerHeight;return leaf?{l:1,x:Math.random()*w*.55,y:-10,vx:.25+Math.random()*.5,vy:.35+Math.random()*.5,ph:Math.random()*6,s:2+Math.random()*2.5,a:1}
+:{l:0,x:Math.random()*w,y:h+10,vx:(Math.random()-.5)*.25,vy:-(.25+Math.random()*.6),ph:Math.random()*6,s:1+Math.random()*2.2,a:.3+Math.random()*.7}}
+let fl=.85,flT=.85;const lan=$('#lantern');
+function frame(t){pollGP(t);const w=innerWidth,h=innerHeight;cx.setTransform(dpr,0,0,dpr,0,0);cx.clearRect(0,0,w,h);
+if(O.embers&&O.motion!==1){const n=Math.round(Math.min(90,w*h/16000));while(P.length<n)P.push(spawn(Math.random()<.25));
+P.forEach((p,i)=>{p.ph+=.02;p.x+=p.vx+Math.sin(p.ph)*(p.l?.6:.2);p.y+=p.vy;if(p.y<-20||p.y>h+20||p.x>w+20)P[i]=spawn(p.l);
+if(p.l){cx.fillStyle='rgba(160,28,32,.85)';cx.fillRect(p.x|0,p.y|0,p.s*1.6|0||2,p.s|0||1);cx.fillStyle='rgba(210,60,50,.7)';cx.fillRect(p.x|0,p.y|0,p.s|0||1,1)}
+else{const a=p.a*(.6+.4*Math.sin(p.ph*3));cx.fillStyle=`rgba(255,${180+(p.s*20|0)},90,${a})`;cx.fillRect(p.x|0,p.y|0,Math.ceil(p.s),Math.ceil(p.s));cx.fillStyle=`rgba(255,160,60,${a*.15})`;cx.fillRect(p.x-2|0,p.y-2|0,Math.ceil(p.s)+4,Math.ceil(p.s)+4)}})}else P=[];
+if(O.motion!==1){if(Math.random()<.08)flT=.6+Math.random()*.4;fl+=(flT-fl)*.15;lan.style.opacity=fl.toFixed(3)}else lan.style.opacity=.85;
+requestAnimationFrame(frame)}
+
+apply();open('press');requestAnimationFrame(frame);
+document.fonts&&document.fonts.ready.then(cam);
+}
+</script>
+</body>
+</html>
