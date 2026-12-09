@@ -38,3 +38,8 @@ python3 -m http.server
 ```
 
 Sample saves, credit names and origin lore are placeholders — replace them with your own.
+
+## Credits
+Lanterns of Aelmoor: Go-Quest. Created by **ArkansasIo**.
+
+© 2026 ArkansasIo

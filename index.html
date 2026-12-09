@@ -87,7 +87,7 @@ body.short .mi{width:auto;padding:6px 14px;font-size:calc(15px*var(--ts))}
 body[data-s=deep] #legal{opacity:0}
 </style>
 <div id="anchor"><div id="logo"><b>Lanterns<span>of Aelmoor</span></b><i>Go-Quest</i></div><div id="press" class="cz">Press any button</div><nav id="menu" aria-label="Main menu"></nav></div>
-<div id="legal">© 2026 Go-Quest · v0.1.0</div>
+<div id="legal">© 2026 ArkansasIo · Go-Quest · v0.1.0</div>
 
 <style>
 #panel{position:fixed;left:0;right:0;top:0;bottom:52px;z-index:7;overflow-y:auto;padding:clamp(16px,4vh,44px) max(5vw,16px) 28px;display:none}
@@ -313,10 +313,10 @@ load:{help:'Choose a save to continue from, or delete one.',render:()=>`<div cla
 slotAct:{modal:1,lr:1,render:i=>{const s=saves[i];return `<div class="box"><h3>${esc(s.name)}</h3><p>Level ${s.lv} ${ORIG[s.o].n}</p><p style="color:var(--dim)">${esc(s.loc)} · ${fmtT(s.time)}</p><div class="btns"><button class="it" data-a="doLoad">Load</button><button class="it" data-a="askDel">Delete</button><button class="it" data-a="back">Cancel</button></div></div>`}},
 del:{modal:1,lr:1,render:i=>`<div class="box"><h3>Delete this save?</h3><p>${esc(saves[i].name)} will be lost. This cannot be undone.</p><div class="btns"><button class="it" data-a="back">Cancel</button><button class="it" data-a="doDel">Delete</button></div></div>`},
 opt:{help:'',render:()=>`<div class="pn">${head('Options','Changes are saved as you make them')}<div class="tabs"><span class="tabk">Q</span>${TABS.map((t,i)=>`<button class="tab ${i===tab?'act':''}" data-tab="${i}">${t.n}</button>`).join('')}<span class="tabk">E</span></div><div class="orows">${TABS[tab].rows.map(r=>`<div class="it orow" data-k="${r.k}" data-h="${r.h}">${rowIn(r)}</div>`).join('')}<div class="btns" style="justify-content:flex-start;margin-top:18px"><button class="it act" data-a="reset" data-h="Return every setting on this tab to its default.">Restore defaults</button></div></div></div>`},
-cred:{help:'↑ ↓ to change speed.',render:()=>`<div class="pn">${head('Credits','Sample credits — replace with your team')}<div id="crd"><div class="in">${CREDITS}</div></div></div>`},
+cred:{help:'↑ ↓ to change speed.',render:()=>`<div class="pn">${head('Credits','Created by ArkansasIo')}<div id="crd"><div class="in">${CREDITS}</div></div></div>`},
 quit:{modal:1,lr:1,render:()=>`<div class="box"><h3>Quit Game</h3><p>Return to the waking world?</p><div class="btns"><button class="it" data-a="back">Stay</button><button class="it" data-a="doQuit">Quit</button></div></div>`}
 };
-const CREDITS=`<div class="big">Lanterns of Aelmoor</div><div style="font-size:18px;color:var(--gold)">A Go-Quest production</div>`+[['Game Director','Mara Elwood'],['Lead Designer','Tobias Rhee'],['Pixel Art','Ines Vargas · Kofi Mensah · Lu Yan'],['World and Story','Aurelie Duval'],['Combat Design','Sam Okafor'],['Music and Sound','The Hollow Choir'],['Programming','Dev Patel · Nora Lindqvist'],['Quality Assurance','The Lantern Watch'],['Special Thanks','Everyone who carried a light through the fog']].map(([r,n])=>`<h4>${r}</h4><div>${n}</div>`).join('')+`<h4>&nbsp;</h4><div style="color:var(--dim)">Thank you for playing.</div>`;
+const CREDITS=`<div class="big">Lanterns of Aelmoor</div><div style="font-size:18px;color:var(--gold)">A Go-Quest production by ArkansasIo</div>`+['Created by', 'Game Director', 'Lead Designer', 'World and Story', 'Character and Monster Art', 'Pixel Art', 'Combat Design', 'Level Design', 'UI and Menu Design', 'Music and Sound', 'Programming', 'Quality Assurance', 'Producer'].map(r=>`<h4>${r}</h4><div>ArkansasIo</div>`).join('')+`<h4>Special Thanks</h4><div>Everyone who carried a light through the fog</div><h4>&nbsp;</h4><div style="color:var(--dim)">© 2026 ArkansasIo. Thank you for playing.</div>`;
 function rowIn(r){const v=O[r.k];let c;
 if(r.t==='s')c=`<span class="sl">${Array.from({length:10},(_,i)=>`<i data-v="${i+1}" class="${i<v?'f':''}"></i>`).join('')}</span><b class="num">${v}</b>`;
 else if(r.t==='k')c=`<b class="kv">${r.v}</b>`;

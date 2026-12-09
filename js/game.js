@@ -280,7 +280,7 @@ function interact(){const n=near();if(!n)return;
 function refill(){P.hp=maxHP();P.mp=maxMP();P.st=maxST();P.flask=D.fl;P.mana=D.flm}
 function startFight(){fight=true;boss.state='intro';boss.t=0;$('#boss').style.display='block';$('#boss .nm').textContent=`${boss.b.n}, ${boss.b.t}`;bossCard(boss.b);S.roar();shk=6}
 function ending(){D.fin=(D.fin||0)+1;persist();S.lit();burst(LV.endX,topAt(LV.endX)-40,'#ffd27a',90,2.5,-.01);mode='menu';setTimeout(()=>big('THE LIGHT RETURNS','gold',5000),500);
- setTimeout(()=>listWin('Journey’s End',`All seven lanterns burn. ${esc(SV.name)} · Level ${SV.lv}`,[{t:'Begin a new journey',r:`Journey ${D.ng+2}: foes grow far stronger`,f:()=>{D.ng++;D.done=[];D.unl=0;D.lit={};D.sh={};closeWin();loadZone(0,0)}},{t:'Keep exploring',f:closeWin},{t:'Return to Title',f:quit}],closeWin,`<p class="sub">You keep your level, gear and skills.</p>`),4200)}
+ setTimeout(()=>listWin('Journey’s End',`All seven lanterns burn. ${esc(SV.name)} · Level ${SV.lv}`,[{t:'Begin a new journey',r:`Journey ${D.ng+2}: foes grow far stronger`,f:()=>{D.ng++;D.done=[];D.unl=0;D.lit={};D.sh={};closeWin();loadZone(0,0)}},{t:'Keep exploring',f:closeWin},{t:'Return to Title',f:quit}],closeWin,`<p class="sub">You keep your level, gear and skills.</p><p class="sub">Lanterns of Aelmoor — created by ArkansasIo</p>`),4200)}
 
 /* ================= enemies ================= */
 function eShoot(e,k,dmg,sp=3,spread=0){const sx=e.x+e.face*8,sy=e.y-e.h*.6,tx=P.x,ty=P.y-12;
@@ -587,8 +587,10 @@ function statusWin(){const r=(a,b)=>`<div class="gm-row"><span>${a}</span><b>${b
  <div class="pnl"><h5>Vitals</h5>${r('Health',`${Math.ceil(P.hp)} / ${maxHP()}`)}${r('Mana',`${Math.floor(P.mp)} / ${maxMP()}`)}${r('Stamina',maxST())}${r('Crimson flask',`${P.flask} / ${D.fl}`)}${r('Azure flask',`${P.mana} / ${D.flm}`)}${r('Journey',D.ng+1)}${r('Great foes felled',`${D.done.length} / 7`)}${r('Gold',D.gold.toLocaleString())}</div>
  <div class="pnl"><h5>Attack and defence</h5>${r('Weapon',D.eq.weapon?esc(iname(D.eq.weapon)):'Unarmed')}${r('Weapon attack',Math.round(power()))}${r('Scales with',STATS.find(s=>s.k===SCALE[CL.wpn]).n)}${r('Arcane / Shadow power',Math.round(spellPow(0)))}${r('Fire / Holy power',Math.round(spellPow(1)))}${r('Armour',defense())}${r('Damage taken',Math.round(100/(100+defense()*1.6)*(has('h2')?.88:1)*100)+'%')}${r('Critical chance',(critC()*100).toFixed(1)+'%')}${r('Life steal',(steal()*100).toFixed(1)+'%')}${r('Ember gain',Math.round(find()*100)+'%')}</div></div>${hints([['Esc','Back']])}</div>`},
  key(c){if(c==='back'||c==='ok')gmBack()},click(){},back:gmBack};openWin(w)}
+/* credits */
+function creditsWin(){const roles=['Created by','Game Director','Design','World and Story','Art','Programming','Music and Sound','Quality Assurance'];listWin('Credits','Lanterns of Aelmoor · Go-Quest',[{t:'Back',f:sysWin}],sysWin,`<div class="info">${roles.map(r=>`<span>${r}</span><b>ArkansasIo</b>`).join('')}</div><p class="sub">© 2026 ArkansasIo</p>`)}
 /* system */
-function sysWin(){listWin('System',`${esc(SV.name)} · last saved at the wayshrine`,[{t:'Resume',f:closeWin},{t:'Settings',f:setWin},{t:'Controls',f:ctrlWin},{t:'Return to Title',f:()=>confirmBox('Return to the title screen? Progress is saved.',quit)}],gameMenu)}
+function sysWin(){listWin('System',`${esc(SV.name)} · last saved at the wayshrine`,[{t:'Resume',f:closeWin},{t:'Settings',f:setWin},{t:'Controls',f:ctrlWin},{t:'Credits',r:'ArkansasIo',f:creditsWin},{t:'Return to Title',f:()=>confirmBox('Return to the title screen? Progress is saved.',quit)}],gameMenu)}
 
 /* ================= main loop ================= */
 function step(){readInput();frame++;if(helpT>0&&--helpT===0)$('#help').classList.add('off');
