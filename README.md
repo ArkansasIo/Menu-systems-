@@ -14,6 +14,14 @@ New Game, Continue and Load Game launch `game.html`, a 2D side-scrolling dark fa
 - **In-game menu (Esc):** icon-tile main menu with a status card; Equipment screen with slot groups, item picker and live status preview; tabbed Inventory with an action pop-up (use, register to quick slot, equip, discard); Status screen; System screen with confirmation dialogs
 - Codex, quest log, map, settings; keyboard, gamepad and touch controls; progress saves back to the title screen's slots
 
+### Story, challenges and MMORPG systems
+- **Story:** 12 acts and 50 chapters with main quests, 24 side quests and 12 hub towns (Emberwatch to The Last Lantern) with quest-givers, a bounty board, companions captain, gatekeeper and vault-keeper
+- **Tower of Aelmoor:** floors 1–100 with waves, a great foe every 10th floor and milestone rewards
+- **Dungeons:** 7 dungeons × Normal / Hard / Nightmare · **Raids:** 5 multi-boss raids · **Trials:** 5 rule-bending challenges
+- **Companions:** 6 hireable AI allies (bring 2) with party frames · **Bounties:** daily and weekly · **Achievements:** 30 with titles · **Vault:** spend marks · **Journal:** combat, loot and system log
+- **Equipment:** 12 slots · **Rarity:** 19 tiers (Common → Godforged) · **World Levels:** 1–9
+- **Professions:** 18 (Mining, Herbalism, Skinning, Woodcutting, Fishing, Essence Harvesting, Blacksmithing, Armorsmithing, Leatherworking, Tailoring, Alchemy, Jewelcrafting, Enchanting, Scribing, Tinkering, Cooking, Runecarving, Lanterncraft), skill 1–100, resource nodes and 44 recipes
+
 Game controls: A/D move · Space jump · J attack · K heavy · L or Shift roll · 1–5 spells · R/T flasks · B pouch item · V cycle pouch · E interact · I inventory · Esc menu
 
 ## Title screen features

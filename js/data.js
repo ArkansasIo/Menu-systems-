@@ -1,5 +1,6 @@
 /* Lanterns of Aelmoor — game data: classes, zones, enemies, bosses, skills, items */
-const RAR=[{n:'Common',c:'#a5a5a5'},{n:'Uncommon',c:'#4fbf5a'},{n:'Rare',c:'#3d84ff'},{n:'Epic',c:'#b05cff'},{n:'Legendary',c:'#f0a63a'},{n:'Mythic',c:'#ff3434'}];
+const RAR=[{n:'Common',c:'#a5a5a5'},{n:'Uncommon',c:'#4fbf5a'},{n:'Rare',c:'#3d84ff'},{n:'Epic',c:'#b05cff'},{n:'Legendary',c:'#f0a63a'},{n:'Mythic',c:'#ff3434'},
+ {n:'Ancient',c:'#d8c890'},{n:'Relic',c:'#40d0c0'},{n:'Exalted',c:'#ffe066'},{n:'Celestial',c:'#8ad8ff'},{n:'Divine',c:'#fff4c0'},{n:'Primordial',c:'#7ac04a'},{n:'Eternal',c:'#c0a0ff'},{n:'Cosmic',c:'#6a6aff'},{n:'Transcendent',c:'#ff8ad8'},{n:'Ascended',c:'#f8f8ff'},{n:'Abyssal',c:'#9a2aff'},{n:'Sovereign',c:'#ffb000'},{n:'Godforged',c:'#ff5a00'}];
 
 /* eight attributes; level = sum of attributes - 79, capped at 720 (attribute cap 100) */
 const STATS=[{k:'vig',n:'Vigor',d:'Maximum health'},{k:'mind',n:'Mind',d:'Maximum mana'},{k:'end',n:'Endurance',d:'Stamina and its recovery'},{k:'str',n:'Strength',d:'Damage with greatswords, maces and scythes'},{k:'dex',n:'Dexterity',d:'Damage with daggers and bows; attack speed'},{k:'int',n:'Intellect',d:'Arcane and Shadow spell power; staff damage'},{k:'fai',n:'Faith',d:'Fire and Holy spell power'},{k:'luk',n:'Luck',d:'Critical chance, item discovery and gold'}];
@@ -103,6 +104,11 @@ const ARM={
  helm:{n:['Iron Helm','Gilded Helm','Knight’s Helm','Horned Helm','Sunlord Helm','Demon Visage'],ic:r=>r<3?'assets/it_helm.png':r<5?'a/iv4.png':'a/iv5.png',def:1},
  chest:{n:['Leather Jerkin','Chain Hauberk','Plate Cuirass','Void Plate','Sunforged Plate','Blood Plate'],ic:()=>'a/iv1.png',def:1.6},
  hands:{n:['Cloth Wraps','Iron Gauntlets','Steel Gauntlets','Shadow Grips','Sunforged Gauntlets','Blood Claws'],ic:()=>'assets/it_gauntlet.png',def:.7},
+ offhand:{n:['Wooden Buckler','Iron Kite Shield','Warded Tome','Void Aegis','Sun Bulwark','Blood Grimoire'],ic:r=>r===2||r===5?'a/iv14.png':'assets/it_shield.png',def:1},
+ shoulders:{n:['Leather Mantle','Iron Pauldrons','Steel Spaulders','Shadow Pauldrons','Sunforged Mantle','Blood Spaulders'],ic:()=>'a/ic_shoulders.png',def:.8},
+ belt:{n:['Rope Belt','Leather Girdle','Studded Belt','Void Sash','Sunforged Girdle','Blood Cord'],ic:()=>'a/ic_belt.png',def:.5},
+ legs:{n:['Cloth Trousers','Chain Leggings','Plate Greaves','Void Greaves','Sunforged Greaves','Blood Legplates'],ic:()=>'a/ic_legs.png',def:1.2},
+ boots:{n:['Worn Boots','Iron Sabatons','Steel Boots','Shadow Treads','Sunforged Boots','Blood Striders'],ic:()=>'a/ic_boots.png',def:.6},
  ring:{n:['Copper Ring','Jade Ring','Sapphire Ring','Amethyst Ring','Sunstone Ring','Bloodstone Ring'],ic:r=>`a/rg${r%3}.png`},
  amulet:{n:['Bone Charm','Jade Amulet','Sapphire Amulet','Amethyst Amulet','Sunstone Amulet','Heart of Blood'],ic:r=>`a/rg${3+r%3}.png`}};
 const USE={
@@ -111,6 +117,8 @@ const USE={
  sp:{n:'Verdant Tonic',ic:r=>`a/p_sp${Math.min(5,r)}.png`,d:'Stamina recovers twice as fast for 30 seconds.',v:10},
  bf:{n:'Violet Elixir',ic:r=>`a/p_bf${Math.min(5,r)}.png`,d:'+25% damage for 30 seconds.',v:20},
  bomb:{n:'Fire Bomb',ic:()=>'a/fd12.png',d:'Throw to burst in flame. Use from the inventory or press B.',v:15},
+ oil:{n:'Lantern Oil',ic:()=>'a/p_an4.png',d:'Restores one Crimson Flask charge.',v:30},
  food:{n:'Roast Haunch',ic:()=>'a/fd0.png',d:'Slowly restores 30% health over 10 seconds.',v:8}};
-const ETC=[{n:'Iron Ore',ic:'a/mat0.png',v:6},{n:'Gold Ore',ic:'a/mat2.png',v:14},{n:'Red Crystal',ic:'a/mat5.png',v:18},{n:'Blue Crystal',ic:'a/mat6.png',v:18},{n:'Bone Claw',ic:'a/mat15.png',v:10},{n:'Demon Heart',ic:'a/mat17.png',v:24},{n:'Violet Dust',ic:'a/mat20.png',v:16},{n:'Ruby',ic:'a/gem0.png',v:60},{n:'Sapphire',ic:'a/gem1.png',v:60},{n:'Emerald',ic:'a/gem2.png',v:60},{n:'Diamond',ic:'a/gem3.png',v:90},{n:'Soul Stone',ic:'a/gem5.png',v:120}];
+const ETC=[{n:'Iron Ore',ic:'a/mat0.png',v:6},{n:'Gold Ore',ic:'a/mat2.png',v:14},{n:'Red Crystal',ic:'a/mat5.png',v:18},{n:'Blue Crystal',ic:'a/mat6.png',v:18},{n:'Bone Claw',ic:'a/mat15.png',v:10},{n:'Demon Heart',ic:'a/mat17.png',v:24},{n:'Violet Dust',ic:'a/mat20.png',v:16},{n:'Ruby',ic:'a/gem0.png',v:60},{n:'Sapphire',ic:'a/gem1.png',v:60},{n:'Emerald',ic:'a/gem2.png',v:60},{n:'Diamond',ic:'a/gem3.png',v:90},{n:'Soul Stone',ic:'a/gem5.png',v:120},
+ {n:'Silver Ore',ic:'a/mat1.png',v:9},{n:'Crimson Ore',ic:'a/mat4.png',v:22},{n:'Amethyst Ore',ic:'a/mat3.png',v:30},{n:'Green Herb',ic:'a/mat10.png',v:5},{n:'Violet Herb',ic:'a/mat11.png',v:9},{n:'Bloodcoral',ic:'a/mat12.png',v:14},{n:'Gloomcap',ic:'a/mat13.png',v:18},{n:'Goldleaf',ic:'a/mat14.png',v:26},{n:'Rough Hide',ic:'a/m_hide.png',v:6},{n:'Beast Horn',ic:'a/mat16.png',v:12},{n:'Shadow Scale',ic:'a/mat18.png',v:24},{n:'Spirit Dust',ic:'a/mat21.png',v:12},{n:'Life Dust',ic:'a/mat22.png',v:14},{n:'Ember Dust',ic:'a/mat23.png',v:16},{n:'Sun Dust',ic:'a/mat24.png',v:30},{n:'Rune Blank',ic:'a/mat25.png',v:20},{n:'Timber',ic:'a/m_timber.png',v:4},{n:'Fish',ic:'a/m_fish.png',v:5},{n:'Glimmerfish',ic:'a/m_gfish.png',v:40},{n:'Linen Cloth',ic:'a/m_cloth.png',v:5},{n:'Raw Meat',ic:'a/m_meat.png',v:4}];
 const SIGILS=['a/key3.png','a/key8.png','a/key13.png','a/key14.png','a/key6.png','a/key4.png','a/key12.png'];
